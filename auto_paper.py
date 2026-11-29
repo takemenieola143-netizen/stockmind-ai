@@ -1,47 +1,108 @@
-"""Prospective paper simulator. Input is an independently verified event feed, never scanner rankings."""
+"""Prospective paper simulator. Only fresh, verified, explicitly eligible signals can open or signal-close positions."""
 import json, math, pathlib
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
+
 ROOT=pathlib.Path(__file__).resolve().parent
 CATEGORIES=("intraday","short","long")
-def stamp(s):
-    d=datetime.fromisoformat(s.replace("Z","+00:00"))
-    if d.tzinfo is None: raise ValueError("timezone required")
+WINDOW_START="2026-11-27"
+WINDOW_END="2026-12-26"
+MAX_AGE_SECONDS=900
+
+def stamp(value):
+    if not isinstance(value,str):
+        raise ValueError("timestamp must be a string")
+    d=datetime.fromisoformat(value.replace("Z","+00:00"))
+    if d.tzinfo is None:
+        raise ValueError("timezone required")
     return d
-def positive(x):
-    return type(x) in (int,float) and math.isfinite(x) and x>0
-def advance(state, feed, now):
-    if not feed or feed.get("verified") is not True:
+
+def positive(value):
+    return type(value) in (int,float) and math.isfinite(value) and value>0
+
+def fresh_signal(event,event_time):
+    """Require an explicit eligible signal no more than 15 minutes before its quote."""
+    if event.get("eligible") is not True or not isinstance(event.get("signal_time"),str):
+        return False
+    try:
+        age=(event_time-stamp(event["signal_time"])).total_seconds()
+    except (ValueError,TypeError,AttributeError):
+        return False
+    return 0<=age<=MAX_AGE_SECONDS
+
+def advance(state,feed,now):
+    state.setdefault("open",{})
+    state.setdefault("closed",[])
+    state.setdefault("seen",[])
+    if not isinstance(feed,dict) or feed.get("verified") is not True:
         state["status"]="Blocked: no verified execution feed"
         return state
-    events=sorted(feed["events"],key=lambda e:stamp(e["time"]))
-    for e in events:
-        t=stamp(e["time"])
-        if t>now or (now-t).total_seconds()>900: continue
-        if not ("2026-11-27"<=t.astimezone(ZoneInfo("Asia/Kolkata")).date().isoformat()<="2026-12-26"): continue
-        if e.get("verified") is not True or not e.get("source") or not e.get("id"): continue
-        if e["id"] in state["seen"]: continue
-        cat,sym=e.get("category"),e.get("symbol")
-        p=e.get("price")
-        if cat not in CATEGORIES or not isinstance(sym,str) or not positive(p): continue
-        key=cat+":"+sym
-        pos=state["open"].get(key)
-        if pos and t<=stamp(pos["last_time"]): continue
-        state["seen"].append(e["id"])
-        if pos:
-            pos["mark"]=p
-            pos["last_time"]=e["time"]
-            reason=("stop" if p<=pos["stop"] else "target" if p>=pos["target"] else "exit signal" if e.get("action")=="SELL" else "session close" if cat=="intraday" and e.get("session_close") is True else None)
+    events=feed.get("events")
+    if not isinstance(events,list):
+        state["status"]="Blocked: invalid execution feed"
+        return state
+
+    parsed=[]
+    for event in events:
+        if not isinstance(event,dict) or not isinstance(event.get("time"),str):
+            continue
+        try:
+            parsed.append((stamp(event["time"]),event))
+        except (ValueError,TypeError,AttributeError):
+            continue
+
+    for event_time,event in sorted(parsed,key=lambda pair:pair[0]):
+        if event_time>now or (now-event_time).total_seconds()>MAX_AGE_SECONDS:
+            continue
+        local_day=event_time.astimezone(ZoneInfo("Asia/Kolkata")).date().isoformat()
+        if not WINDOW_START<=local_day<=WINDOW_END:
+            continue
+        event_id=event.get("id")
+        source=event.get("source")
+        category=event.get("category")
+        symbol=event.get("symbol")
+        price=event.get("price")
+        if (event.get("verified") is not True or not isinstance(event_id,str) or not event_id.strip()
+            or not isinstance(source,str) or not source.strip() or category not in CATEGORIES
+            or not isinstance(symbol,str) or not symbol.strip() or not positive(price)):
+            continue
+        if event_id in state["seen"]:
+            continue
+
+        state["seen"].append(event_id)
+        key=category+":"+symbol
+        position=state["open"].get(key)
+        if position:
+            position["mark"]=price
+            position["last_time"]=event["time"]
+            reason=None
+            if price<=position["stop"]:
+                reason="stop"
+            elif price>=position["target"]:
+                reason="target"
+            elif event.get("action")=="SELL" and fresh_signal(event,event_time):
+                reason="session close" if category=="intraday" and event.get("session_close") is True else "exit signal"
             if reason:
-                proceeds=pos["qty"]*p*.998
-                state["closed"].append(dict(pos,exit=p,exit_time=e["time"],exit_source=e["source"],reason=reason,pnl=round(proceeds-pos["cost"],2)))
+                proceeds=position["qty"]*price*.998
+                state["closed"].append(dict(
+                    position,exit=price,exit_time=event["time"],exit_source=source,
+                    reason=reason,pnl=round(proceeds-position["cost"],2)
+                ))
                 del state["open"][key]
-        elif e.get("action")=="BUY" and positive(e.get("stop")) and positive(e.get("target")) and e["stop"]<p<e["target"] and e.get("signal_time") and stamp(e["signal_time"])<t and not e.get("session_close"):
-            qty=int(10000/(p*1.002))
-            if qty:
-                state["open"][key]=dict(symbol=sym,category=cat,qty=qty,entry=p,mark=p,cost=qty*p*1.002,stop=e["stop"],target=e["target"],entry_time=e["time"],last_time=e["time"],source=e["source"])
+        elif (event.get("action")=="BUY" and fresh_signal(event,event_time)
+              and positive(event.get("stop")) and positive(event.get("target"))
+              and event["stop"]<price<event["target"]):
+            quantity=int(10000/(price*1.002))
+            if quantity:
+                state["open"][key]=dict(
+                    symbol=symbol,category=category,qty=quantity,entry=price,mark=price,
+                    cost=quantity*price*1.002,stop=event["stop"],target=event["target"],
+                    entry_time=event["time"],signal_time=event["signal_time"],
+                    last_time=event["time"],source=source
+                )
     state["status"]="Verified-feed events processed; coverage limited to supplied observations"
     return state
+
 def main():
     path=ROOT/"auto_paper_state.json"
     state=json.loads(path.read_text()) if path.exists() else {"open":{},"closed":[],"seen":[]}
@@ -51,9 +112,10 @@ def main():
         feed=json.loads(feedpath.read_text()) if feedpath.exists() else None
         state=advance(state,feed,now)
     except (ValueError,KeyError,TypeError) as exc:
-        # discard partial changes on malformed input
         state=json.loads(path.read_text()) if path.exists() else {"open":{},"closed":[],"seen":[]}
         state["status"]="Blocked: invalid feed"
     state["checked_at"]=now.isoformat()
     path.write_text(json.dumps(state,indent=2)+"\n")
-if __name__=="__main__": main()
+
+if __name__=="__main__":
+    main()
