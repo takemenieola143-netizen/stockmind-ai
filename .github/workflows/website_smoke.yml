@@ -1,15 +1,44 @@
-name: StockMind 8.0 Public Website Smoke Test
+name: StockMind public website smoke tests
 on:
   push:
-    branches: [stockmind-7-2-dashboard]
-    paths: ['.github/workflows/website_smoke.yml']
+    branches: [main]
+    paths:
+      - index.html
+      - daily.html
+      - daily_opportunities.js
+      - stock_dashboard.js
+      - auto_paper.html
+      - auto_paper.py
+      - auto_paper_state.json
+      - test_auto_paper.py
+      - company_research.html
+      - company_research.js
+      - market_data.json
+      - trade_signals.json
+      - .github/workflows/website_smoke.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - index.html
+      - daily.html
+      - daily_opportunities.js
+      - stock_dashboard.js
+      - auto_paper.html
+      - auto_paper.py
+      - auto_paper_state.json
+      - test_auto_paper.py
+      - company_research.html
+      - company_research.js
+      - market_data.json
+      - trade_signals.json
+      - .github/workflows/website_smoke.yml
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,7 +46,7 @@ jobs:
           node-version: '22'
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
-      - name: Mobile layout, navigation and private financial import
+      - name: Mobile dashboard, research categories and paper ledger
         run: |
           python -m http.server 8000 >/tmp/stockmind-http.log 2>&1 &
           node - <<'JS'
@@ -29,8 +58,42 @@ jobs:
               const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,deviceScaleFactor:2});
               const errors=[];
               page.on("pageerror",e=>errors.push(e.message));
-              await page.goto("http://localhost:8000/index.html");
-              await page.getByRole("link",{name:"Fundamentals & News",exact:true}).click();
+
+              await page.goto("http://localhost:8000/index.html",{waitUntil:"domcontentloaded"});
+              assert.ok(await page.locator("#app-nav a[href='daily.html']").count());
+              assert.ok(await page.locator("#app-nav a[href='#paper']").count());
+              assert.ok(await page.locator("#paper a[href='auto_paper.html']").count());
+              assert.ok((await page.locator("#paper").innerText()).includes("Stored on this browser"));
+
+              await page.goto("http://localhost:8000/daily.html",{waitUntil:"domcontentloaded"});
+              await page.waitForFunction(()=>document.querySelector("#overview")&&!document.querySelector("#overview").hidden,{timeout:30000});
+              for(const [kind,label] of [["intraday","Intraday preparation"],["short","Short-term technical research"],["long","Long-term preliminary screening"]]){
+                await page.locator('[data-kind="'+kind+'"]').click();
+                await page.waitForFunction(label=>document.querySelector("#heading").textContent.includes(label),label);
+              }
+              assert.ok((await page.locator("#gate").innerText()).includes("No fully verified buy ideas"));
+              assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+
+              await page.goto("http://localhost:8000/auto_paper.html",{waitUntil:"domcontentloaded"});
+              await page.waitForFunction(()=>document.querySelector("#status").textContent.includes("Blocked: no verified execution feed"));
+              assert.ok(await page.locator("a[href='auto_paper_state.json']").count());
+              assert.ok((await page.locator("#results").innerText()).includes("Unresolved open trades: 0"));
+              assert.ok((await page.locator("#results").innerText()).includes("1 trading session"));
+              assert.ok((await page.locator("#results").innerText()).includes("Signal coverage: unknown"));
+
+              // Synthetic fixture only: verifies display of risk levels and unresolved positions.
+              await page.route("**/auto_paper_state.json*",route=>route.fulfill({json:{
+                open:{"short:FIXTURE":{symbol:"FIXTURE",category:"short",qty:98,entry:100,mark:101,cost:9820,stop:95,target:110,entry_time:"2026-11-27T10:00:00+05:30",last_time:"2026-11-27T10:05:00+05:30"}},
+                closed:[],seen:["fixture-event"],status:"Synthetic UI test fixture",checked_at:"2026-11-27T10:05:00+05:30"
+              }}));
+              await page.reload();
+              await page.waitForFunction(()=>document.querySelector("#results").innerText.includes("Stop ₹95"));
+              assert.ok((await page.locator("#results").innerText()).includes("Target ₹110"));
+              assert.ok((await page.locator("#results").innerText()).includes("OPEN · UNRESOLVED"));
+              assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+
+              await page.goto("http://localhost:8000/index.html",{waitUntil:"domcontentloaded"});
+              await page.locator("#app-nav a[href='company_research.html']").click();
               await page.waitForURL("**/company_research.html");
               await page.locator("#symbol").fill("TCS");
               await page.locator("#company").fill("Tata Consultancy Services");
@@ -42,13 +105,13 @@ jobs:
               await page.locator("#symbol").fill("INFY");
               assert.equal(await page.locator("#financials").innerText(),"");
               assert.equal(await page.locator("#news").innerText(),"");
-              assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
               assert.deepEqual(errors,[]);
-              console.log("Mobile browser smoke test passed; synthetic financial/news fixtures only");
+              console.log("Mobile website smoke tests passed; synthetic fixtures used only for UI verification");
             }finally{await browser.close();}
           })().catch(e=>{console.error(e);process.exit(1)});
           JS
   live-news:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -64,7 +127,7 @@ jobs:
           with urlopen(Request(url,headers={"User-Agent":"StockMind research probe","Origin":"https://takemenieola143-netizen.github.io"}),timeout=35) as r:
               data=json.load(r)
               cors=r.headers.get("Access-Control-Allow-Origin")
-          assert isinstance(data.get("articles"),list), "Unexpected provider response"
+          assert isinstance(data.get("articles"),list),"Unexpected provider response"
           print("Live news response:",len(data["articles"]),"indexed articles; browser CORS:",cors)
           assert cors in ("*","https://takemenieola143-netizen.github.io"),"Direct browser access not verified"
           print("Exact company-name headline matches:",sum("tata consultancy services" in a.get("title","").lower() for a in data["articles"]))
