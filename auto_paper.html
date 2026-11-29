@@ -1,5 +1,80 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Automatic paper portfolio</title><style>body{background:#0b1120;color:#e2e8f0;font:16px system-ui;margin:16px}main{max-width:800px;margin:auto}section{background:#172235;padding:16px;border-radius:12px;margin:12px 0}a,h1{color:#6ee7b7}p{overflow-wrap:anywhere}</style><main><a href="index.html#paper">← Manual portfolio</a><h1>Automatic paper portfolio</h1><p>Virtual only · ₹10,000 per trade · 0.2% estimated cost per side · 27 Nov–26 Dec 2026. Independent trade allocations, not a fixed-capital account. Marks are last observed prices, not live.</p><p><a href="auto_paper_state.json">Download published ledger (JSON)</a> · <a href="index.html">Research dashboard</a></p><p id="status" role="status">Loading ledger…</p><div id="results"></div></main><script>
-const el=id=>document.getElementById(id),fmt=n=>n.toLocaleString("en-IN",{maximumFractionDigits:2});
-function add(parent,tag,value){const n=document.createElement(tag);n.textContent=value;parent.append(n);}
-async function load(){try{const r=await fetch("auto_paper_state.json",{cache:"no-store"});if(!r.ok)throw Error("Ledger not published");const d=await r.json();el("status").textContent=d.status+" · "+(d.checked_at||"Not yet checked");el("results").replaceChildren();for(const [cat,label] of [["all","Overall"],["intraday","Intraday"],["short","Short-term"],["long","Long-term"]]){const s=document.createElement("section");const a=Object.values(d.open).filter(x=>cat==="all"||x.category===cat),b=d.closed.filter(x=>cat==="all"||x.category===cat),cost=[...a,...b].reduce((n,x)=>n+x.cost,0),real=b.reduce((n,x)=>n+x.pnl,0),unreal=a.reduce((n,x)=>n+x.qty*x.mark*.998-x.cost,0);add(s,"h2",label);add(s,"p","Open "+a.length+" · Closed "+b.length);add(s,"p","Realized ₹"+fmt(real)+" · Estimated unrealized ₹"+fmt(unreal));add(s,"p","Return on cumulative deployed capital: "+(cost?fmt(100*(real+unreal)/cost)+"%":"—"));add(s,"p","Win rate: "+(b.length?fmt(100*b.filter(x=>x.pnl>0).length/b.length)+"%":"—")+" · Target hit rate: "+(b.length?fmt(100*b.filter(x=>x.reason==="target").length/b.length)+"%":"—"));add(s,"p","Stop-loss exits: "+b.filter(x=>x.reason==="stop").length+" · Unresolved open trades: "+a.length);add(s,"p","Directional accuracy (session close / 5 trading days / 60 trading days): unavailable — no independently verified horizon observations. Trade wins are not directional accuracy.");add(s,"p","Signal coverage: unknown — no complete timestamped recommendation denominator. Missing observations are not zero signals.");if(cat!=="all")for(const x of [...a,...b])add(s,"p",x.symbol+" · "+x.qty+" shares · Entry ₹"+fmt(x.entry)+" · "+(x.exit?"Exit ₹"+fmt(x.exit)+" ("+x.reason+")":"Last mark ₹"+fmt(x.mark))+" · "+x.last_time);el("results").append(s);}}catch(e){el("status").textContent="Unavailable: "+e.message;}}load();
-</script></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StockMind AI — Automatic paper portfolio</title>
+<style>
+*{box-sizing:border-box}body{background:#0b1120;color:#e2e8f0;font:16px system-ui;margin:16px}
+main{max-width:900px;margin:auto}a,h1{color:#6ee7b7}p{overflow-wrap:anywhere;line-height:1.5}
+nav{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+section{background:#172235;padding:16px;border-radius:12px;margin:12px 0}
+.trade{border-top:1px solid #334155;padding:10px 0}
+.muted{color:#aab8ca}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="StockMind navigation">
+<a href="index.html#paper">← Manual portfolio</a>
+<a href="daily.html">Daily opportunities</a>
+<a href="index.html">Research dashboard</a>
+<a href="auto_paper_state.json">Download published ledger (JSON)</a>
+</nav>
+<h1>Automatic paper portfolio</h1>
+<p>Virtual only · ₹10,000 maximum entry allocation per trade · 0.2% estimated cost per side · 27 Nov–26 Dec 2026. Independent trade allocations, not a fixed-capital account. Marks are last observed prices, not live.</p>
+<p id="status" role="status" aria-live="polite">Loading ledger…</p>
+<div id="results"></div>
+</main>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const fmt=n=>Number(n).toLocaleString("en-IN",{maximumFractionDigits:2});
+function add(parent,tag,value,cls){const node=document.createElement(tag);node.textContent=value;if(cls)node.className=cls;parent.append(node);}
+function listPositions(section,positions){
+ if(!positions.length){add(section,"p","No trades recorded.","muted");return;}
+ for(const x of positions){
+  const row=document.createElement("div");row.className="trade";
+  const state=x.exit?"CLOSED · "+x.reason.toUpperCase():"OPEN · UNRESOLVED";
+  add(row,"strong",x.symbol+" · "+state);
+  add(row,"p",x.qty+" shares · Entry ₹"+fmt(x.entry)+" · Last observed ₹"+fmt(x.mark));
+  add(row,"p","Stop ₹"+fmt(x.stop)+" · Target ₹"+fmt(x.target));
+  add(row,"p",x.exit?"Exit ₹"+fmt(x.exit)+" · P&L ₹"+fmt(x.pnl):"Unrealized estimate ₹"+fmt(x.qty*x.mark*.998-x.cost));
+  add(row,"p","Entry "+x.entry_time+" · Last observation "+(x.exit_time||x.last_time),"muted");
+  section.append(row);
+ }
+}
+async function load(){
+ try{
+  const response=await fetch("auto_paper_state.json",{cache:"no-store"});
+  if(!response.ok)throw Error("Published ledger unavailable");
+  const data=await response.json();
+  const open=Object.values(data.open||{}),closed=Array.isArray(data.closed)?data.closed:[];
+  const seen=Array.isArray(data.seen)?data.seen:[];
+  el("status").textContent=(data.status||"Ledger status unavailable")+" · Last checked "+(data.checked_at||"not recorded")+" · Unique verified events "+seen.length;
+  el("results").replaceChildren();
+  for(const [category,label] of [["all","Overall"],["intraday","Intraday"],["short","Short-term"],["long","Long-term"]]){
+   const section=document.createElement("section");
+   const current=open.filter(x=>category==="all"||x.category===category);
+   const past=closed.filter(x=>category==="all"||x.category===category);
+   const rows=[...current,...past];
+   const deployed=rows.reduce((sum,x)=>sum+(Number(x.cost)||0),0);
+   const realized=past.reduce((sum,x)=>sum+(Number(x.pnl)||0),0);
+   const unrealized=current.reduce((sum,x)=>sum+x.qty*x.mark*.998-x.cost,0);
+   add(section,"h2",label);
+   add(section,"p","Open "+current.length+" · Closed "+past.length);
+   add(section,"p","Realized ₹"+fmt(realized)+" · Estimated unrealized ₹"+fmt(unrealized));
+   add(section,"p","Return on cumulative deployed capital: "+(deployed?fmt(100*(realized+unrealized)/deployed)+"%":"—"));
+   add(section,"p","Win rate: "+(past.length?fmt(100*past.filter(x=>x.pnl>0).length/past.length)+"%":"—")+" · Target exits: "+past.filter(x=>x.reason==="target").length+" · Stop exits: "+past.filter(x=>x.reason==="stop").length);
+   add(section,"p","Unresolved open trades: "+current.length+". Open positions remain unresolved until a verified target/stop observation or a fresh eligible SELL signal; no timeout is assumed.");
+   add(section,"p","Directional accuracy by horizon: 1 trading session — unavailable (no archived forecast/outcome pairs); 5, 10 and 20 trading sessions — unavailable (no archived forecast/outcome pairs); long-term 1–3 years — not modeled. Trade win rate is not directional accuracy.");
+   add(section,"p","Signal coverage: unknown — no complete timestamped recommendation denominator. Missing observations are not zero signals.");
+   listPositions(section,rows);
+   el("results").append(section);
+  }
+ }catch(error){el("status").textContent="Unavailable: "+error.message;}
+}
+load();
+</script>
+</body>
+</html>
