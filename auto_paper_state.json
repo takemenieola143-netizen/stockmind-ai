@@ -2,8 +2,8 @@
   "open": {},
   "closed": [],
   "seen": [],
-  "status": "EOD audit checkpoint saved: no actual BUY signals in observed published reports; paper execution remains blocked by missing verified feed",
-  "checked_at": "2026-12-01T13:56:28.000000+00:00",
+  "status": "EOD audit checkpoint 2026-12-01: 3 of 3 observed NSE sessions; zero actual BUY signals; paper execution blocked by missing verified feed",
+  "checked_at": "2026-12-01T14:12:59.000000+00:00",
   "audit_checks": [
     {
       "checked_at": "2026-12-01T13:43:07+05:30",
@@ -164,6 +164,112 @@
         "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/auto_paper_state.json",
         "https://github.com/takemenieola143-netizen/stockmind-ai/actions/runs/46660017717",
         "https://www.nseindia.in/resources/exchange-communication-holidays"
+      ]
+    },
+    {
+      "checked_at": "2026-12-01T19:42:59+05:30",
+      "trial_window": "2026-11-27 to 2026-12-26",
+      "audit_mode": "end-of-day published snapshots only; no live monitoring or intraday/hourly sampling",
+      "deployed_app_version": "StockMind AI 9.0 Research Preview",
+      "signal_engine_version": "6.1",
+      "source_market_version": "6.0",
+      "session_observations": [
+        {
+          "session_date": "2026-11-27",
+          "observation_status": "observed_published_eod_report",
+          "workflow_run_id": 46000569725,
+          "workflow_completed_at_ist": "2026-11-27 18:40:33 IST",
+          "stocks_analysed": 2352,
+          "fresh_market_rows": 2349,
+          "decisions": {
+            "WAIT": 2352
+          },
+          "actual_buy_signals": 0,
+          "workflow_url": "https://github.com/takemenieola143-netizen/stockmind-ai/actions/runs/46000569725",
+          "report_commit_url": "https://github.com/takemenieola143-netizen/stockmind-ai/commit/b5454a8919cc0d285db0e4627476fc20e27573bf"
+        },
+        {
+          "session_date": "2026-11-30",
+          "observation_status": "observed_published_eod_report",
+          "workflow_run_id": 46423266227,
+          "workflow_completed_at_ist": "2026-11-30 18:25:39 IST",
+          "stocks_analysed": 2366,
+          "fresh_market_rows": 2365,
+          "decisions": {
+            "WAIT": 2293,
+            "MONITOR": 72,
+            "EXIT REVIEW": 1
+          },
+          "actual_buy_signals": 0,
+          "workflow_url": "https://github.com/takemenieola143-netizen/stockmind-ai/actions/runs/46423266227",
+          "report_commit_url": "https://github.com/takemenieola143-netizen/stockmind-ai/commit/06e11bd0cd46f8a1a34e1bc99645aa3bea5c93cc"
+        },
+        {
+          "session_date": "2026-12-01",
+          "observation_status": "observed_published_eod_report",
+          "workflow_run_id": 46660017717,
+          "workflow_completed_at_ist": "2026-12-01 19:17:21 IST",
+          "stocks_analysed": 2366,
+          "fresh_market_rows": 2360,
+          "decisions": {
+            "WAIT": 2333,
+            "MONITOR": 33
+          },
+          "actual_buy_signals": 0,
+          "workflow_url": "https://github.com/takemenieola143-netizen/stockmind-ai/actions/runs/46660017717",
+          "report_commit_url": "https://github.com/takemenieola143-netizen/stockmind-ai/commit/e0a69cf21962589afa9cc28ff8d803094306e226",
+          "evidence": "Workflow job log reports StockMind AI 6.1 completed; Signals {'WAIT': 2333, 'MONITOR': 33}; workflow validation allowed only BUY WATCHLIST, EXIT REVIEW, MONITOR, WAIT."
+        }
+      ],
+      "observation_coverage": "3 of 3 NSE equity sessions from 2026-11-27 through 2026-12-01; 2026-11-28 and 2026-11-29 were weekends",
+      "total_actual_buy_signals_observed": 0,
+      "signal_categories": "Unavailable because the published trade signal report has no intraday/short-term/long-term category fields; no actual BUY records exist to classify",
+      "signal_timestamp_fields": "Not present in the published signal schema",
+      "decision_schema": {
+        "allowed_decisions": [
+          "BUY WATCHLIST",
+          "EXIT REVIEW",
+          "MONITOR",
+          "WAIT"
+        ],
+        "actual_buy_decision_permitted": false
+      },
+      "daily_opportunities_page": "Explicitly states 'No automatic BUY calls'; displayed candidates are RESEARCH ONLY and reference closes, not BUY instructions",
+      "paper_execution_status": "Blocked: verified_paper_feed.json returned 404; the auto-paper workflow's Google Sheets fetch step is conditional on GOOGLEFINANCE_FEED_URL and was absent from the latest ledger job",
+      "latest_auto_paper_run": {
+        "workflow_run_id": 46588139465,
+        "run_url": "https://github.com/takemenieola143-netizen/stockmind-ai/actions/runs/46588139465",
+        "created_at_ist": "2026-12-01 11:38:20 IST",
+        "conclusion": "success",
+        "ledger_job": "Ran auto_paper.py without the Google Sheets fetch step; existing ledger state remains empty"
+      },
+      "paper_positions": {
+        "open": 0,
+        "closed": 0,
+        "seen": 0
+      },
+      "execution_quotes": "No verified timestamped executable quote feed available; no entries created",
+      "costs_and_slippage": "Not applied because no trades were opened",
+      "pnl": "Not calculable; no trades",
+      "no_real_orders": true,
+      "no_app_code_changes": true,
+      "limitations": [
+        "EOD snapshots do not capture transient intraday signals.",
+        "Daily research snapshots do not provide verified executable entry quotes for simulated fills.",
+        "One month cannot validate long-term predictions.",
+        "No per-signal category or signal timestamp is published."
+      ],
+      "source_urls": [
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/index.html",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/daily.html",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/trade_agents.py",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/.github/workflows/trade_signals.yml",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/.github/workflows/auto-paper.yml",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/auto_paper.py",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/auto_paper_state.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/actions/runs/46660017717",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/actions/runs/46588139465",
+        "https://www.nseindia.com/resources/exchange-communication-holidays"
       ]
     }
   ]
