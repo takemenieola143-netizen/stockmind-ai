@@ -2,6 +2,9 @@ name: StockMind AI EOD Recommendation Accuracy
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/eod_accuracy.yml", "eod_accuracy.py", "recommendation_archive.json", "accuracy.html"]
   schedule:
     # 16:10 IST, weekdays. GitHub cron is UTC.
     - cron: "40 10 * * 1-5"
