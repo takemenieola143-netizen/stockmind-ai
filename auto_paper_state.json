@@ -84,7 +84,6 @@
           "session_date": "2026-11-27",
           "observation_status": "observed_published_eod_report",
           "report_run_id": 46000569725,
-          "report_published_at_ist": "2026-11-27 18:10:13 IST",
           "stocks_analysed": 2352,
           "fresh_market_rows": 2349,
           "decisions": {
@@ -93,13 +92,15 @@
           "actual_buy_signals": 0,
           "category_field_present": false,
           "signal_timestamp_field_present": false,
-          "workflow_url": "https://github.com/takemenieola143-netizen/stockmind-ai/actions/runs/46000569725"
+          "workflow_url": "https://github.com/takemenieola143-netizen/stockmind-ai/actions/runs/46000569725",
+          "workflow_started_at_ist": "2026-11-27 18:10:13 IST",
+          "signal_engine_completed_at_ist": "2026-11-27 18:10:25.679 IST",
+          "report_commit_url": "https://github.com/takemenieola143-netizen/stockmind-ai/commit/b5454a8919cc0d285db0e4627476fc20e27573bf"
         },
         {
           "session_date": "2026-11-30",
           "observation_status": "observed_published_eod_report",
           "report_run_id": 46423266227,
-          "report_published_at_ist": "2026-11-30 18:25:24 IST",
           "stocks_analysed": 2366,
           "fresh_market_rows": 2365,
           "decisions": {
@@ -110,13 +111,15 @@
           "actual_buy_signals": 0,
           "category_field_present": false,
           "signal_timestamp_field_present": false,
-          "workflow_url": "https://github.com/takemenieola143-netizen/stockmind-ai/actions/runs/46423266227"
+          "workflow_url": "https://github.com/takemenieola143-netizen/stockmind-ai/actions/runs/46423266227",
+          "workflow_started_at_ist": "2026-11-30 18:25:24 IST",
+          "signal_engine_completed_at_ist": "2026-11-30 18:25:32.397 IST",
+          "report_commit_url": "https://github.com/takemenieola143-netizen/stockmind-ai/commit/06e11bd0cd46f8a1a34e1bc99645aa3bea5c93cc"
         },
         {
           "session_date": "2026-12-01",
           "observation_status": "observed_published_eod_report",
           "report_run_id": 46660017717,
-          "report_published_at_ist": "2026-12-01 19:17:01 IST",
           "stocks_analysed": 2366,
           "fresh_market_rows": 2360,
           "decisions": {
@@ -126,7 +129,10 @@
           "actual_buy_signals": 0,
           "category_field_present": false,
           "signal_timestamp_field_present": false,
-          "workflow_url": "https://github.com/takemenieola143-netizen/stockmind-ai/actions/runs/46660017717"
+          "workflow_url": "https://github.com/takemenieola143-netizen/stockmind-ai/actions/runs/46660017717",
+          "workflow_started_at_ist": "2026-12-01 19:17:01 IST",
+          "signal_engine_completed_at_ist": "2026-12-01 19:17:12.664 IST",
+          "report_commit_url": "https://github.com/takemenieola143-netizen/stockmind-ai/commit/e0a69cf21962589afa9cc28ff8d803094306e226"
         }
       ],
       "observation_coverage": "3 of 3 NSE equity sessions since trial start had successful published EOD signal reports; 2026-11-28 and 2026-11-29 were weekends",
