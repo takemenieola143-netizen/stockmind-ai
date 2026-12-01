@@ -1,136 +1,199 @@
-"""End-of-day and forward-horizon evaluator for immutable StockMind recommendations.
+"""Evaluate archived StockMind BUY recommendations against historical candles.
 
-Input: recommendation_archive.json (append-only list of dated recommendation records).
-Output: prediction_accuracy.json. Uses Yahoo Finance/yfinance public observations as
-research data only; availability, timestamps and coverage are checked and reported.
-No orders are placed and no price is represented as an executable fill.
+Public historical prices are observations, never executable fills. Only explicitly
+archived BUY recommendations are eligible; research shortlists and BUY WATCHLIST
+signals must not be converted into trades.
 """
 import json
 import math
 from pathlib import Path
-from datetime import datetime, date, timedelta
+from datetime import datetime, date, timedelta, time
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent
 ARCHIVE = ROOT / "recommendation_archive.json"
 OUTPUT = ROOT / "prediction_accuracy.json"
 IST = ZoneInfo("Asia/Kolkata")
+UTC = ZoneInfo("UTC")
+CATEGORIES = ("intraday", "short", "long")
+INTRADAY_CUTOFF = time(15, 45)
 
 
-def num(x):
+def num(value):
     try:
-        v = float(x)
-        return v if math.isfinite(v) else None
+        value = float(value)
+        return value if math.isfinite(value) else None
     except (TypeError, ValueError):
         return None
 
 
 def load_archive():
-    if not ARCHIVE.exists():
-        return []
-    data = json.loads(ARCHIVE.read_text())
+    data = json.loads(ARCHIVE.read_text(encoding="utf-8")) if ARCHIVE.exists() else []
     if not isinstance(data, list):
         raise ValueError("recommendation_archive.json must contain a JSON list")
     return data
 
 
+def pending(rec, reason):
+    return {"id": rec.get("id"), "symbol": rec.get("symbol"),
+            "category": rec.get("category"), "status": "PENDING", "reason": reason}
+
+
 def evaluate_record(rec, yf, now):
+    if not isinstance(rec, dict):
+        return {"status": "INVALID_RECORD", "reason": "Record must be an object"}
     required = ("id", "symbol", "category", "recommendation_time", "entry", "target", "stop")
-    if not all(rec.get(k) not in (None, "") for k in required):
-        return {"id": rec.get("id"), "status": "INVALID_RECORD", "reason": "Missing required immutable fields"}
+    if any(rec.get(k) in (None, "") for k in required):
+        return {"id": rec.get("id"), "status": "INVALID_RECORD",
+                "reason": "Missing immutable recommendation fields"}
     category = str(rec["category"]).lower()
-    if category not in ("intraday", "short", "long"):
+    if category not in CATEGORIES:
         return {"id": rec["id"], "status": "INVALID_RECORD", "reason": "Unknown category"}
     try:
         issued = datetime.fromisoformat(str(rec["recommendation_time"]).replace("Z", "+00:00"))
         if issued.tzinfo is None:
-            raise ValueError()
+            raise ValueError("timezone required")
     except ValueError:
-        return {"id": rec["id"], "status": "INVALID_RECORD", "reason": "Timestamp must include timezone"}
+        return {"id": rec["id"], "status": "INVALID_RECORD",
+                "reason": "recommendation_time must include a timezone"}
     entry, target, stop = num(rec["entry"]), num(rec["target"]), num(rec["stop"])
-    if not all((entry, target, stop)) or not (stop < entry < target):
-        return {"id": rec["id"], "status": "INVALID_RECORD", "reason": "Expected long setup with stop < entry < target"}
+    if any(v is None or v <= 0 for v in (entry, target, stop)) or not stop < entry < target:
+        return {"id": rec["id"], "status": "INVALID_RECORD",
+                "reason": "Expected positive long setup with stop < entry < target"}
 
-    # Short/long horizon is deliberately evaluated as ongoing until its declared expiry.
-    horizon_end = rec.get("valid_until")
-    if category != "intraday" and not horizon_end:
-        return {"id": rec["id"], "status": "PENDING", "reason": "No valid_until date; cannot fairly score forward horizon"}
-    end_date = date.fromisoformat(horizon_end) if horizon_end else issued.astimezone(IST).date()
-    start_date = issued.astimezone(IST).date()
-    if now.astimezone(IST).date() < end_date:
-        final = {"id": rec["id"], "symbol": rec["symbol"], "category": category,
-                 "issued": rec["recommendation_time"], "status": "PENDING",
-                 "reason": "Evaluation horizon has not ended"}
+    issued_ist = issued.astimezone(IST)
+    if category == "intraday":
+        end_day = issued_ist.date()
+        if now.astimezone(IST).date() == end_day and now.astimezone(IST).time() < INTRADAY_CUTOFF:
+            return pending(rec, "Intraday session has not reached the 15:45 IST evaluation cutoff")
+        if now.astimezone(IST).date() < end_day:
+            return pending(rec, "Recommendation date is in the future")
+        interval = "5m"
+        if (now.astimezone(IST).date() - end_day).days > 59:
+            return {"id": rec["id"], "symbol": rec["symbol"], "category": category,
+                    "status": "DATA_UNAVAILABLE", "reason": "Yahoo 5-minute history retention does not cover this date"}
     else:
-        ticker = str(rec["symbol"]).strip().upper()
-        if not ticker.endswith(".NS"):
-            ticker += ".NS"
+        raw_end = rec.get("valid_until")
+        if not raw_end:
+            return pending(rec, "Short/long recommendation needs a declared valid_until date")
         try:
-            period_end = end_date + timedelta(days=1)
-            interval = "5m" if category == "intraday" else "1d"
-            hist = yf.Ticker(ticker).history(start=start_date.isoformat(),
-                end=period_end.isoformat(), interval=interval, auto_adjust=False)
-        except Exception as exc:
-            return {"id": rec["id"], "symbol": rec["symbol"], "category": category,
-                    "status": "DATA_UNAVAILABLE", "reason": str(exc)}
-        if hist is None or hist.empty:
-            return {"id": rec["id"], "symbol": rec["symbol"], "category": category,
-                    "status": "DATA_UNAVAILABLE", "reason": "No price candles returned"}
-        # Do not score candles before the recommendation timestamp.
-        try:
-            idx = hist.index
-            if idx.tz is None:
-                hist.index = idx.tz_localize("UTC")
-            hist = hist[hist.index >= issued.astimezone(ZoneInfo("UTC"))]
-        except Exception:
-            pass
-        if hist.empty:
-            return {"id": rec["id"], "symbol": rec["symbol"], "category": category,
-                    "status": "DATA_UNAVAILABLE", "reason": "No candles after recommendation timestamp"}
-        highs = [num(x) for x in hist["High"].tolist()]
-        lows = [num(x) for x in hist["Low"].tolist()]
-        highs = [x for x in highs if x is not None]
-        lows = [x for x in lows if x is not None]
-        hit_target = any(x >= target for x in highs)
-        hit_stop = any(x <= stop for x in lows)
+            end_day = date.fromisoformat(str(raw_end))
+        except ValueError:
+            return {"id": rec["id"], "status": "INVALID_RECORD", "reason": "valid_until must be YYYY-MM-DD"}
+        if end_day < issued_ist.date():
+            return {"id": rec["id"], "status": "INVALID_RECORD", "reason": "valid_until precedes recommendation"}
+        if now.astimezone(IST).date() < end_day:
+            return pending(rec, "Forward evaluation horizon has not ended")
+        if now.astimezone(IST).date() == end_day and now.astimezone(IST).time() < INTRADAY_CUTOFF:
+            return pending(rec, "Final trading session has not reached the 15:45 IST cutoff")
+        interval = "1d"
+
+    ticker = str(rec["symbol"]).strip().upper()
+    if not ticker.endswith(".NS"):
+        ticker += ".NS"
+    try:
+        hist = yf.Ticker(ticker).history(
+            start=issued_ist.date().isoformat(),
+            end=(end_day + timedelta(days=1)).isoformat(),
+            interval=interval,
+            auto_adjust=False,
+        )
+    except Exception as exc:
+        return {"id": rec["id"], "symbol": rec["symbol"], "category": category,
+                "status": "DATA_UNAVAILABLE", "reason": str(exc)}
+    if hist is None or hist.empty:
+        return {"id": rec["id"], "symbol": rec["symbol"], "category": category,
+                "status": "DATA_UNAVAILABLE", "reason": "No historical candles returned"}
+
+    try:
+        if hist.index.tz is None:
+            hist.index = hist.index.tz_localize(UTC)
+        hist = hist[hist.index >= issued.astimezone(UTC)]
+        hist = hist[[stamp.date() <= end_day for stamp in hist.index]]
+    except Exception as exc:
+        return {"id": rec["id"], "symbol": rec["symbol"], "category": category,
+                "status": "DATA_UNAVAILABLE", "reason": "Could not validate candle timestamps: " + str(exc)}
+    if hist.empty:
+        return {"id": rec["id"], "symbol": rec["symbol"], "category": category,
+                "status": "DATA_UNAVAILABLE", "reason": "No candles inside recommendation window"}
+
+    activated = False
+    outcome = None
+    outcome_reason = ""
+    for _, candle in hist.iterrows():
+        high, low = num(candle.get("High")), num(candle.get("Low"))
+        if high is None or low is None:
+            continue
+        if not activated:
+            if high < entry:
+                continue
+            activated = True
+            if low <= stop:
+                if high >= target:
+                    outcome = "AMBIGUOUS_BOTH_LEVELS_SAME_CANDLE"
+                    outcome_reason = "Target and stop were both inside the entry candle"
+                else:
+                    outcome = "AMBIGUOUS_ENTRY_AND_STOP_SAME_CANDLE"
+                    outcome_reason = "Entry and stop were both inside the same candle; order cannot be inferred"
+                break
+        hit_target, hit_stop = high >= target, low <= stop
         if hit_target and hit_stop:
-            status = "AMBIGUOUS_BOTH_LEVELS_TOUCHED"
-            reason = "Both target and stop appeared in the evaluation candles; sequence is not safely inferred"
-        elif hit_target:
-            status, reason = "TARGET_REACHED", "Target observed in historical candle data"
-        elif hit_stop:
-            status, reason = "STOP_LOSS_HIT", "Stop observed in historical candle data"
-        else:
-            status, reason = "NEITHER_REACHED", "Neither target nor stop observed by horizon end"
-        final = {"id": rec["id"], "symbol": rec["symbol"], "category": category,
-                 "issued": rec["recommendation_time"], "entry": entry, "target": target,
-                 "stop": stop, "status": status, "reason": reason,
-                 "observed_from": str(hist.index[0]), "observed_to": str(hist.index[-1]),
-                 "data_source": "Yahoo Finance via yfinance; historical observations, not fills"}
-    return final
+            outcome = "AMBIGUOUS_BOTH_LEVELS_SAME_CANDLE"
+            outcome_reason = "Target and stop were both inside the same candle"
+            break
+        if hit_target:
+            outcome, outcome_reason = "TARGET_REACHED", "Target observed after entry activation"
+            break
+        if hit_stop:
+            outcome, outcome_reason = "STOP_LOSS_HIT", "Stop observed after entry activation"
+            break
+
+    if not activated:
+        outcome, outcome_reason = "ENTRY_NOT_REACHED", "Price never reached the planned entry during the validity window"
+    elif outcome is None:
+        outcome, outcome_reason = "NEITHER_REACHED", "Entry activated; neither target nor stop observed by horizon end"
+
+    return {
+        "id": rec["id"], "symbol": ticker.replace(".NS", ""), "category": category,
+        "issued": rec["recommendation_time"], "valid_until": end_day.isoformat(),
+        "entry": entry, "target": target, "stop": stop, "status": outcome,
+        "reason": outcome_reason, "observed_from": str(hist.index[0]),
+        "observed_to": str(hist.index[-1]),
+        "data_source": "Yahoo Finance via yfinance; historical observations, not fills",
+    }
 
 
 def main():
     try:
         import yfinance as yf
     except ImportError:
-        raise SystemExit("Missing dependency: install yfinance before running evaluator")
+        raise SystemExit("Missing dependency: install yfinance")
     now = datetime.now(IST)
     records = load_archive()
     results = [evaluate_record(r, yf, now) for r in records]
     summary = {}
-    for cat in ("intraday", "short", "long"):
-        rows = [r for r in results if r.get("category") == cat]
-        scored = [r for r in rows if r.get("status") in ("TARGET_REACHED", "STOP_LOSS_HIT", "NEITHER_REACHED")]
-        wins = sum(r["status"] == "TARGET_REACHED" for r in scored)
-        summary[cat] = {"total": len(rows), "evaluated": len(scored), "pending": sum(r.get("status") == "PENDING" for r in rows),
-                        "data_unavailable": sum(r.get("status") == "DATA_UNAVAILABLE" for r in rows),
-                        "ambiguous": sum(r.get("status") == "AMBIGUOUS_BOTH_LEVELS_TOUCHED" for r in rows),
-                        "target_rate": round(100*wins/len(scored), 2) if scored else None}
-    OUTPUT.write_text(json.dumps({"generated_at": now.isoformat(),
-        "method": "Historical candle evaluation; not executable fills or a guarantee of future performance",
-        "summary": summary, "results": results}, indent=2) + "\n")
-    print("Saved", OUTPUT.name, "with", len(results), "recommendations")
+    for category in CATEGORIES:
+        rows = [r for r in results if str(r.get("category", "")).lower() == category]
+        counts = {status: sum(r.get("status") == status for r in rows) for status in (
+            "TARGET_REACHED", "STOP_LOSS_HIT", "NEITHER_REACHED", "ENTRY_NOT_REACHED",
+            "PENDING", "DATA_UNAVAILABLE", "AMBIGUOUS_BOTH_LEVELS_SAME_CANDLE",
+            "AMBIGUOUS_ENTRY_AND_STOP_SAME_CANDLE", "INVALID_RECORD")}
+        decisive = counts["TARGET_REACHED"] + counts["STOP_LOSS_HIT"]
+        summary[category] = {
+            "total": len(rows), "target_hits": counts["TARGET_REACHED"],
+            "stop_hits": counts["STOP_LOSS_HIT"], "neither_reached": counts["NEITHER_REACHED"],
+            "entry_not_reached": counts["ENTRY_NOT_REACHED"], "pending": counts["PENDING"],
+            "data_unavailable": counts["DATA_UNAVAILABLE"],
+            "ambiguous": counts["AMBIGUOUS_BOTH_LEVELS_SAME_CANDLE"] + counts["AMBIGUOUS_ENTRY_AND_STOP_SAME_CANDLE"],
+            "invalid": counts["INVALID_RECORD"],
+            "target_vs_stop_rate": round(100 * counts["TARGET_REACHED"] / decisive, 2) if decisive else None,
+        }
+    OUTPUT.write_text(json.dumps({
+        "generated_at": now.isoformat(), "recommendations_archived": len(records),
+        "summary": summary, "results": results,
+        "method": "Historical candle validation; target_vs_stop_rate excludes pending, unavailable, ambiguous, neither-reached and entry-not-reached records. Not executable fills.",
+    }, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    print("Saved", OUTPUT.name, "with", len(results), "archived recommendations")
 
 
 if __name__ == "__main__":
