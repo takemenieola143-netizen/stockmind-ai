@@ -178,7 +178,7 @@
           "session_date": "2026-11-27",
           "observation_status": "observed_published_eod_report",
           "workflow_run_id": 46000569725,
-          "workflow_completed_at_ist": "2026-11-27 18:40:33 IST",
+          "workflow_completed_at_ist": "2026-11-27 18:10:33 IST",
           "stocks_analysed": 2352,
           "fresh_market_rows": 2349,
           "decisions": {
@@ -186,7 +186,8 @@
           },
           "actual_buy_signals": 0,
           "workflow_url": "https://github.com/takemenieola143-netizen/stockmind-ai/actions/runs/46000569725",
-          "report_commit_url": "https://github.com/takemenieola143-netizen/stockmind-ai/commit/b5454a8919cc0d285db0e4627476fc20e27573bf"
+          "report_commit_url": "https://github.com/takemenieola143-netizen/stockmind-ai/commit/b5454a8919cc0d285db0e4627476fc20e27573bf",
+          "signal_engine_completed_at_ist": "2026-11-27 18:10:25.679 IST"
         },
         {
           "session_date": "2026-11-30",
