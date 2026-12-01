@@ -1,0 +1,44 @@
+{
+  "generated_at": "2026-12-01T13:46:21.462418+05:30",
+  "recommendations_archived": 0,
+  "summary": {
+    "intraday": {
+      "total": 0,
+      "target_hits": 0,
+      "stop_hits": 0,
+      "neither_reached": 0,
+      "entry_not_reached": 0,
+      "pending": 0,
+      "data_unavailable": 0,
+      "ambiguous": 0,
+      "invalid": 0,
+      "target_vs_stop_rate": null
+    },
+    "short": {
+      "total": 0,
+      "target_hits": 0,
+      "stop_hits": 0,
+      "neither_reached": 0,
+      "entry_not_reached": 0,
+      "pending": 0,
+      "data_unavailable": 0,
+      "ambiguous": 0,
+      "invalid": 0,
+      "target_vs_stop_rate": null
+    },
+    "long": {
+      "total": 0,
+      "target_hits": 0,
+      "stop_hits": 0,
+      "neither_reached": 0,
+      "entry_not_reached": 0,
+      "pending": 0,
+      "data_unavailable": 0,
+      "ambiguous": 0,
+      "invalid": 0,
+      "target_vs_stop_rate": null
+    }
+  },
+  "results": [],
+  "method": "Historical candle validation; target_vs_stop_rate excludes pending, unavailable, ambiguous, neither-reached and entry-not-reached records. Not executable fills."
+}
