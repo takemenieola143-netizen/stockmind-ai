@@ -20,9 +20,11 @@ section{background:#172235;padding:16px;border-radius:12px;margin:12px 0}
 <a href="daily.html">Daily opportunities</a>
 <a href="index.html">Research dashboard</a>
 <a href="auto_paper_state.json">Download published ledger (JSON)</a>
+<a href="GOOGLEFINANCE_SETUP.md">Google Finance setup</a>
 </nav>
 <h1>Automatic paper portfolio</h1>
-<p>Virtual only · ₹10,000 maximum entry allocation per trade · 0.2% estimated cost per side · 27 Nov–26 Dec 2026. Independent trade allocations, not a fixed-capital account. Marks are last observed prices, not live.</p>
+<p>Virtual only · ₹10,000 maximum entry allocation per trade · 0.2% estimated cost per side · 27 Nov–26 Dec 2026.</p>
+<p><strong>Data quality:</strong> Google Finance via Sheets is delayed informational data, not an executable price feed. Observed prices are not guaranteed fills. A target or stop touched between snapshots can be missed; outcomes must be treated as approximate observations, not verified trading accuracy.</p>
 <p id="status" role="status" aria-live="polite">Loading ledger…</p>
 <div id="results"></div>
 </main>
@@ -37,10 +39,11 @@ function listPositions(section,positions){
   const row=document.createElement("div");row.className="trade";
   const state=x.exit?"CLOSED · "+x.reason.toUpperCase():"OPEN · UNRESOLVED";
   add(row,"strong",x.symbol+" · "+state);
-  add(row,"p",x.qty+" shares · Entry ₹"+fmt(x.entry)+" · Last observed ₹"+fmt(x.mark));
+  add(row,"p",x.qty+" shares · Planned entry ₹"+fmt(x.entry)+" · Last delayed observation ₹"+fmt(x.mark));
   add(row,"p","Stop ₹"+fmt(x.stop)+" · Target ₹"+fmt(x.target));
-  add(row,"p",x.exit?"Exit ₹"+fmt(x.exit)+" · P&L ₹"+fmt(x.pnl):"Unrealized estimate ₹"+fmt(x.qty*x.mark*.998-x.cost));
-  add(row,"p","Entry "+x.entry_time+" · Last observation "+(x.exit_time||x.last_time),"muted");
+  add(row,"p",x.exit?"Observed exit ₹"+fmt(x.exit)+" · Estimated P&L ₹"+fmt(x.pnl):"Estimated unrealized P&L ₹"+fmt(x.qty*x.mark*.998-x.cost));
+  add(row,"p","Entry observation "+x.entry_time+" · Last observation "+(x.exit_time||x.last_time),"muted");
+  add(row,"p",x.outcome_quality||"Delayed observation; not a verified fill","muted");
   section.append(row);
  }
 }
@@ -51,7 +54,7 @@ async function load(){
   const data=await response.json();
   const open=Object.values(data.open||{}),closed=Array.isArray(data.closed)?data.closed:[];
   const seen=Array.isArray(data.seen)?data.seen:[];
-  el("status").textContent=(data.status||"Ledger status unavailable")+" · Last checked "+(data.checked_at||"not recorded")+" · Unique verified events "+seen.length;
+  el("status").textContent=(data.status||"Ledger status unavailable")+" · Last checked "+(data.checked_at||"not recorded")+" · Observation events "+seen.length;
   el("results").replaceChildren();
   for(const [category,label] of [["all","Overall"],["intraday","Intraday"],["short","Short-term"],["long","Long-term"]]){
    const section=document.createElement("section");
@@ -63,12 +66,11 @@ async function load(){
    const unrealized=current.reduce((sum,x)=>sum+x.qty*x.mark*.998-x.cost,0);
    add(section,"h2",label);
    add(section,"p","Open "+current.length+" · Closed "+past.length);
-   add(section,"p","Realized ₹"+fmt(realized)+" · Estimated unrealized ₹"+fmt(unrealized));
-   add(section,"p","Return on cumulative deployed capital: "+(deployed?fmt(100*(realized+unrealized)/deployed)+"%":"—"));
-   add(section,"p","Win rate: "+(past.length?fmt(100*past.filter(x=>x.pnl>0).length/past.length)+"%":"—")+" · Target exits: "+past.filter(x=>x.reason==="target").length+" · Stop exits: "+past.filter(x=>x.reason==="stop").length);
-   add(section,"p","Unresolved open trades: "+current.length+". Open positions remain unresolved until a verified target/stop observation or a fresh eligible SELL signal; no timeout is assumed.");
-   add(section,"p","Directional accuracy by horizon: 1 trading session — unavailable (no archived forecast/outcome pairs); 5, 10 and 20 trading sessions — unavailable (no archived forecast/outcome pairs); long-term 1–3 years — not modeled. Trade win rate is not directional accuracy.");
-   add(section,"p","Signal coverage: unknown — no complete timestamped recommendation denominator. Missing observations are not zero signals.");
+   add(section,"p","Estimated realized P&L ₹"+fmt(realized)+" · Estimated unrealized P&L ₹"+fmt(unrealized));
+   add(section,"p","Return on cumulative planned capital: "+(deployed?fmt(100*(realized+unrealized)/deployed)+"%":"—"));
+   add(section,"p","Observed win rate: "+(past.length?fmt(100*past.filter(x=>x.pnl>0).length/past.length)+"%":"—")+" · Target observations: "+past.filter(x=>x.reason==="target observed").length+" · Stop observations: "+past.filter(x=>x.reason==="stop observed").length);
+   add(section,"p","These are delayed-observation results, not verified execution accuracy. No observations between snapshots are available.");
+   add(section,"p","Signal coverage: unknown until every genuine BUY recommendation is recorded. BUY WATCHLIST, MONITOR and WAIT do not create trades.");
    listPositions(section,rows);
    el("results").append(section);
   }
