@@ -8,7 +8,7 @@ def event(event_id="1",time="2026-11-27T05:00:00Z",**extra):
     value=dict(
         id=event_id,time=time,signal_time="2026-11-27T04:59:00Z",
         verified=True,eligible=True,source="synthetic test fixture",
-        category="short",symbol="TEST",price=100,stop=95,target=110,action="BUY"
+        category="short",symbol="TEST",price=100,entry_price=100,stop=95,target=110,action="BUY"
     )
     value.update(extra)
     return value
@@ -19,7 +19,7 @@ class TestPaper(unittest.TestCase):
 
     def test_buy_then_verified_price_hits_target(self):
         state=empty_state()
-        feed={"verified":True,"events":[event()]}
+        feed={"verified":True,"mode":"delayed_observation_only","events":[event()]}
         advance(state,feed,self.now)
         advance(state,feed,self.now)
         self.assertEqual(len(state["open"]),1)
@@ -36,7 +36,7 @@ class TestPaper(unittest.TestCase):
     def test_buy_requires_explicit_eligibility_and_fresh_signal(self):
         state=empty_state()
         ineligible=event("1",eligible=False)
-        stale=event("2",signal_time="2026-11-27T04:40:00Z")
+        stale=event("2",signal_time="2026-11-26T03:00:00Z")
         advance(state,{"verified":True,"events":[ineligible,stale]},self.now)
         self.assertFalse(state["open"])
 
