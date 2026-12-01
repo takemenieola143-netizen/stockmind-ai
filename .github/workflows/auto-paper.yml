@@ -23,9 +23,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python auto_paper.py
+      - name: Fetch Google Sheets delayed observations
+        if: ${{ secrets.GOOGLEFINANCE_FEED_URL != '' }}
+        env:
+          FEED_URL: ${{ secrets.GOOGLEFINANCE_FEED_URL }}
+        run: |
+          curl --fail --silent --show-error --location --max-time 30 "$FEED_URL" -o verified_paper_feed.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("verified_paper_feed.json")
+          data = json.loads(p.read_text())
+          assert data.get("verified") is True
+          assert data.get("mode") == "delayed_observation_only"
+          assert isinstance(data.get("events"), list)
+          print("Google Sheets observation feed loaded:", len(data["events"]), "rows")
+          PY
+      - name: Run paper ledger (fails closed when feed is not configured)
+        run: python auto_paper.py
       - run: |
           git config user.name 'stockmind-paper-bot'
           git config user.email 'stockmind-paper-bot@users.noreply.github.com'
           git add auto_paper_state.json
-          git diff --cached --quiet || (git commit -m 'Update virtual paper ledger' && git push)
+          git diff --cached --quiet || (git commit -m 'Update delayed-observation paper ledger' && git push)
