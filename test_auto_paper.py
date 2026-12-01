@@ -28,9 +28,9 @@ class TestPaper(unittest.TestCase):
         self.assertEqual(len(state["seen"]),1)
 
         quote=event("2","2026-11-27T05:04:00Z",price=111,action="QUOTE",eligible=False)
-        advance(state,{"verified":True,"events":[quote]},self.now)
+        advance(state,{"verified":True,"mode":"delayed_observation_only","events":[quote]},self.now)
         self.assertFalse(state["open"])
-        self.assertEqual(state["closed"][0]["reason"],"target")
+        self.assertEqual(state["closed"][0]["reason"],"target observed")
         self.assertGreater(state["closed"][0]["pnl"],0)
 
     def test_buy_requires_explicit_eligibility_and_fresh_signal(self):
@@ -52,7 +52,7 @@ class TestPaper(unittest.TestCase):
                        signal_time="2026-11-27T05:03:30Z",price=99)
         advance(state,{"verified":True,"events":[eligible]},self.now)
         self.assertFalse(state["open"])
-        self.assertEqual(state["closed"][0]["reason"],"exit signal")
+        self.assertEqual(state["closed"][0]["reason"],"SELL signal")
 
     def test_missing_or_unverified_feed_fails_closed(self):
         state=empty_state()
