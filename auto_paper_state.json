@@ -3,5 +3,39 @@
   "closed": [],
   "seen": [],
   "status": "Blocked: no verified execution feed",
-  "checked_at": "2026-12-01T06:08:34.133892+00:00"
+  "checked_at": "2026-12-01T06:08:34.133892+00:00",
+  "audit_checks": [
+    {
+      "checked_at": "2026-12-01T13:43:07+05:30",
+      "trial_window": "2026-11-27 to 2026-12-26",
+      "deployed_app_version": "StockMind AI 9.0 Research Preview (not 8.2)",
+      "recommendation_feed": "No automatic BUY calls; daily page explicitly labels candidates as research only",
+      "verified_execution_feed": "Missing: verified_paper_feed.json returned 404; Google Sheets feed-fetch step absent from latest scheduled workflow job",
+      "market_data": "App labels its published source as daily historical data; not an intraday executable quote feed",
+      "last_scheduled_paper_run": {
+        "id": 46588139465,
+        "created_at": "2026-12-01T06:08:20Z",
+        "created_at_ist": "2026-12-01 11:38:20 IST",
+        "conclusion": "success"
+      },
+      "last_ledger_update": "2026-12-01T06:08:34.133892+00:00",
+      "observation_gap": "11:38:34 IST to 13:43:07 IST is unobserved; do not count as a no-signal interval",
+      "signals_captured": 0,
+      "signal_presence": "unknown because no verified BUY-signal feed is connected",
+      "open_positions": 0,
+      "closed_trades": 0,
+      "pnl": "not calculable; no verified entries or timestamped execution quotes",
+      "costs": "No costs applied; simulator specifies estimated 0.2% per side",
+      "no_real_orders": true,
+      "sampling_limit": "Hourly checkpoints cannot capture transient signals between observations",
+      "source_urls": [
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/index.html",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/daily.html",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/auto_paper.py",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/.github/workflows/auto-paper.yml",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/actions/runs/46588139465",
+        "https://www.nseindia.in/resources/exchange-communication-holidays"
+      ]
+    }
+  ]
 }
