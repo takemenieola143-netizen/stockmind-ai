@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StockMind AI — Recommendation accuracy</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1120;color:#e2e8f0;font:16px system-ui}main{max-width:850px;margin:auto;padding:14px}h1{color:#6ee7b7;font-size:24px}a{color:#7dd3fc}section,article{background:#172235;border:1px solid #334155;border-radius:12px;padding:14px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric{background:#0b1120;border-radius:9px;padding:10px;overflow-wrap:anywhere}.metric b{display:block;font-size:20px;margin-top:5px}.muted,small{color:#aebbd0}.warn{color:#fbbf24}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid #334155;font-size:14px}button{font:inherit;padding:10px;border-radius:8px;background:#164e45;color:#a7f3d0;border:1px solid #6ee7b7}
+</style>
+</head>
+<body><main>
+<a href="index.html">← StockMind dashboard</a>
+<h1>Recommendation accuracy</h1>
+<p id="status" class="muted">Loading latest evaluation…</p><button id="refresh">Refresh report</button>
+<section><h2>Important</h2><p class="warn">Only timestamped, archived BUY recommendations are scored. Research-only shortlists and “BUY WATCHLIST” signals are not treated as trades. Historical prices are observations, not guaranteed execution prices.</p><p id="empty">No archived recommendations yet. Accuracy will appear after the app begins publishing eligible, timestamped recommendations with entry, target, stop-loss and validity dates.</p></section>
+<div id="groups" class="grid"></div>
+<section><h2>Recent outcomes</h2><div id="rows" class="muted">No evaluated recommendations.</div></section>
+</main>
+<script>
+"use strict";
+const el=id=>document.getElementById(id),fmt=x=>typeof x==="number"?x.toFixed(2)+"%":"—";
+async function load(){el("status").textContent="Loading latest report…";try{const urls=["https://raw.githubusercontent.com/takemenieola143-netizen/stockmind-ai/main/prediction_accuracy.json","prediction_accuracy.json"];let data=null;for(const u of urls){try{const r=await fetch(u,{cache:"no-store"});if(r.ok){data=await r.json();break;}}catch{}}if(!data)throw Error("No published accuracy report yet");el("status").textContent="Updated "+new Date(data.generated_at).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST · "+(data.recommendations_archived??0)+" archived";el("empty").hidden=(data.recommendations_archived??0)>0;el("groups").replaceChildren();for(const [k,v] of Object.entries(data.summary||{})){const card=document.createElement("article");card.innerHTML="<h2>"+({intraday:"Intraday",short:"Short-term",long:"Long-term"}[k]||k)+"</h2><div class='metric'>Target vs stop rate<b>"+fmt(v.target_vs_stop_rate)+"</b></div><p>Archived: "+v.total+" · Target: "+v.target_hits+" · Stop: "+v.stop_hits+"</p><p>Pending: "+v.pending+" · Data unavailable: "+v.data_unavailable+" · Ambiguous: "+v.ambiguous+"</p>";el("groups").append(card);}const rows=data.results||[];el("rows").replaceChildren();if(!rows.length){el("rows").textContent="No recommendations have been archived yet.";return;}const table=document.createElement("table");table.innerHTML="<thead><tr><th>Symbol</th><th>Category</th><th>Outcome</th><th>Reason</th></tr></thead>";const body=document.createElement("tbody");for(const r of rows.slice(-30).reverse()){const tr=document.createElement("tr");for(const x of [r.symbol||"—",r.category||"—",r.status||"—",r.reason||"—"]){const td=document.createElement("td");td.textContent=x;tr.append(td);}body.append(tr);}table.append(body);el("rows").append(table);}catch(e){el("status").textContent=e.message;}}
+el("refresh").addEventListener("click",load);load();
+</script></body></html>
