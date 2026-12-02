@@ -2,8 +2,8 @@
   "open": {},
   "closed": [],
   "seen": [],
-  "status": "EOD audit checkpoint 2026-12-01: 3 of 3 observed NSE sessions; zero actual BUY signals; paper execution blocked by missing verified feed",
-  "checked_at": "2026-12-01T14:12:59.000000+00:00",
+  "status": "EOD audit checkpoint 2026-12-02: published report observed; 0 actual BUY signals; paper execution blocked by missing verified feed",
+  "checked_at": "2026-12-02T19:45:20+05:30",
   "audit_checks": [
     {
       "checked_at": "2026-12-01T13:43:07+05:30",
@@ -271,6 +271,80 @@
         "https://github.com/takemenieola143-netizen/stockmind-ai/actions/runs/46660017717",
         "https://github.com/takemenieola143-netizen/stockmind-ai/actions/runs/46588139465",
         "https://www.nseindia.com/resources/exchange-communication-holidays"
+      ]
+    },
+    {
+      "checked_at": "2026-12-02T19:45:20+05:30",
+      "trial_window": "2026-11-27 to 2026-12-26",
+      "audit_mode": "end-of-day published snapshots only; no live monitoring or intraday/hourly sampling",
+      "session_date": "2026-12-02",
+      "observation_status": "observed_published_eod_report",
+      "deployed_app_version": "StockMind AI 9.0 Research Preview",
+      "signal_engine_version": "6.1",
+      "source_market_version": "6.0",
+      "market_snapshot": {
+        "generated_at_ist": "2026-12-02 19:14:14 IST",
+        "source": "Yahoo Finance daily historical data",
+        "completed_sessions_only": true,
+        "requested_symbols": 2429,
+        "connected_symbols": 2366,
+        "fresh_rows_for_session": 2361,
+        "prior_session_rows": 5,
+        "failed_symbols": 63
+      },
+      "signal_report": {
+        "generated_at_ist": "2026-12-02 19:14:38.585 IST",
+        "expected_market_date": "2026-12-02",
+        "stocks_analysed": 2366,
+        "decisions": {
+          "WAIT": 2346,
+          "MONITOR": 18,
+          "EXIT REVIEW": 2
+        },
+        "buy_watchlist_signals": 0,
+        "actual_buy_signals": 0,
+        "category_field_present": false,
+        "per_signal_timestamp_field_present": false,
+        "commit_url": "https://github.com/takemenieola143-netizen/stockmind-ai/commit/a07f6801cfdfa6eb769b6befd34d418b31ed35c0",
+        "report_url": "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/trade_signals.json"
+      },
+      "cumulative_observation_coverage": "4 of 4 NSE equity sessions from 2026-11-27 through 2026-12-02 had published EOD signal reports; 2026-11-28 and 2026-11-29 were weekends",
+      "cumulative_actual_buy_signals_observed": 0,
+      "category_results": "Unavailable because no actual BUY signals and the published schema has no intraday/short-term/long-term category field",
+      "paper_execution_status": "Blocked: verified_paper_feed.json returns 404; persistent auto_paper_state.json has no Dec 2 execution update and its last checked_at was 2026-12-01T14:12:59Z",
+      "paper_positions": {
+        "open": 0,
+        "closed": 0,
+        "seen": 0
+      },
+      "execution_quotes": "No actual BUY; no verified timestamped executable quote feed available, so no entry created",
+      "costs_and_slippage": "Not applied because no simulated trades were opened; repository simulator specifies estimated 0.2% per side",
+      "accuracy_report": {
+        "generated_at_ist": "2026-12-02 18:14:00 IST",
+        "recommendations_archived": 0,
+        "all_category_totals": 0
+      },
+      "no_real_orders": true,
+      "no_app_code_changes": true,
+      "limitations": [
+        "EOD snapshots cannot capture transient intraday signals.",
+        "The deployed website itself could not be fetched through the web reader in this run; the public repository report and source were inspected instead.",
+        "The published signal decision set contains WAIT, MONITOR and EXIT REVIEW today; no BUY or BUY WATCHLIST was emitted.",
+        "The daily market source is historical daily data, not a timestamped executable quote feed.",
+        "One month cannot validate long-term predictions."
+      ],
+      "source_urls": [
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/index.html",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/trade_signals.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/market_data.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/recommendation_archive.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/prediction_accuracy.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/verified_paper_feed.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/auto_paper_state.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/.github/workflows/trade_signals.yml",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/.github/workflows/auto-paper.yml",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/commit/a07f6801cfdfa6eb769b6befd34d418b31ed35c0",
+        "https://nsearchives.nseindia.com/content/circulars/CMTR71775.pdf"
       ]
     }
   ]
