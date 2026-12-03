@@ -2,8 +2,8 @@
   "open": {},
   "closed": [],
   "seen": [],
-  "status": "EOD audit checkpoint 2026-12-02: published report observed; 0 actual BUY signals; paper execution blocked by missing verified feed",
-  "checked_at": "2026-12-02T19:45:20+05:30",
+  "status": "EOD audit checkpoint 2026-12-03: missed observation; latest signal report and market data remain dated Dec 2; verified execution feed missing",
+  "checked_at": "2026-12-03T19:03:50+05:30",
   "audit_checks": [
     {
       "checked_at": "2026-12-01T13:43:07+05:30",
@@ -345,6 +345,62 @@
         "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/.github/workflows/auto-paper.yml",
         "https://github.com/takemenieola143-netizen/stockmind-ai/commit/a07f6801cfdfa6eb769b6befd34d418b31ed35c0",
         "https://nsearchives.nseindia.com/content/circulars/CMTR71775.pdf"
+      ]
+    },
+    {
+      "checked_at": "2026-12-03T19:03:50+05:30",
+      "trial_window": "2026-11-27 to 2026-12-26",
+      "audit_mode": "end-of-day published snapshots only; no live monitoring or intraday/hourly sampling",
+      "session_date": "2026-12-03",
+      "observation_status": "missed_observation_no_fresh_eod_signal_report",
+      "market_calendar": "NSE official 2026 equity holiday list contains no Dec 3 holiday; Thursday is a scheduled trading day",
+      "latest_signal_report": {
+        "report_generated_at_ist": "2026-12-02 19:14:38.585 IST",
+        "expected_market_date": "2026-12-02",
+        "stale_for_session_date": "2026-12-03",
+        "decisions": {
+          "WAIT": 2346,
+          "MONITOR": 18,
+          "EXIT REVIEW": 2
+        },
+        "actual_buy_signals_for_dec_3": "unknown_not_counted",
+        "url": "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/trade_signals.json"
+      },
+      "market_data": {
+        "generated_at_ist": "2026-12-02 19:14:14.907 IST",
+        "source": "Yahoo Finance daily historical data",
+        "stale_for_session_date": "2026-12-03",
+        "url": "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/market_data.json"
+      },
+      "paper_execution_status": "blocked_verified_paper_feed_missing",
+      "verified_paper_feed_url": "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/verified_paper_feed.json",
+      "paper_positions": {
+        "open": 0,
+        "closed": 0,
+        "seen": 0
+      },
+      "execution_quotes": "Unavailable; no timestamped executable quote source verified",
+      "accuracy_report": {
+        "generated_at_ist": "2026-12-03 18:24:42.219 IST",
+        "recommendations_archived": 0,
+        "note": "No archived recommendations; this does not prove no signal was emitted during the unobserved session"
+      },
+      "no_real_orders": true,
+      "no_app_code_changes": true,
+      "limitations": [
+        "No fresh Dec 3 EOD signal report found in the repository; do not count this as a no-signal day.",
+        "trade_signals.json and market_data.json remain dated Dec 2.",
+        "verified_paper_feed.json returns 404.",
+        "The EOD snapshot methodology cannot capture transient intraday signals.",
+        "One month cannot validate long-term predictions."
+      ],
+      "source_urls": [
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/trade_signals.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/market_data.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/auto_paper_state.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/prediction_accuracy.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/verified_paper_feed.json",
+        "https://www.nseindia.in/resources/exchange-communication-holidays"
       ]
     }
   ]
