@@ -2,8 +2,8 @@
   "open": {},
   "closed": [],
   "seen": [],
-  "status": "EOD audit checkpoint 2026-12-03: missed observation; latest signal report and market data remain dated Dec 2; verified execution feed missing",
-  "checked_at": "2026-12-03T19:03:50+05:30",
+  "status": "EOD audit checkpoint 2026-12-04: fresh report observed; zero actual BUY; paper execution blocked because verified_paper_feed.json is missing",
+  "checked_at": "2026-12-04T19:08:47+05:30",
   "audit_checks": [
     {
       "checked_at": "2026-12-01T13:43:07+05:30",
@@ -401,6 +401,57 @@
         "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/prediction_accuracy.json",
         "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/verified_paper_feed.json",
         "https://www.nseindia.in/resources/exchange-communication-holidays"
+      ]
+    },
+    {
+      "checked_at": "2026-12-04T19:08:47+05:30",
+      "trial_window": "2026-11-27 to 2026-12-26",
+      "audit_mode": "end-of-day published snapshots only; no live monitoring or intraday/hourly sampling",
+      "session_date": "2026-12-04",
+      "observation_status": "observed_fresh_published_eod_report",
+      "app_version": "StockMind AI 9.0 Research Preview",
+      "signal_engine_version": "6.1",
+      "source_market_version": "6.0",
+      "signal_report": {
+        "generated": "2026-12-04T18:23:30.232572+05:30",
+        "expected_market_date": "2026-12-04",
+        "stocks_analysed": 2365,
+        "decisions": {
+          "WAIT": 2345,
+          "MONITOR": 20
+        },
+        "actual_buy_signals": 0,
+        "buy_watchlist": 0,
+        "category_field_present": false,
+        "individual_signal_timestamp_field_present": false,
+        "url": "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/trade_signals.json"
+      },
+      "market_data": {
+        "version": "6.0",
+        "generated": "2026-12-04T12:53:08.106181+00:00",
+        "source": "Yahoo Finance daily historical data",
+        "fresh_for_session": "market_data.json available but execution quotes not independently timestamped/verified for simulated fills",
+        "url": "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/market_data.json"
+      },
+      "execution": {
+        "status": "blocked_verified_paper_feed_missing",
+        "verified_paper_feed_url": "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/verified_paper_feed.json",
+        "entry_exit_quotes": "unavailable",
+        "costs_applied": 0,
+        "slippage_applied": 0,
+        "reason": "No actual BUY signal and required verified delayed execution feed missing; no trade opened"
+      },
+      "positions": {
+        "open": 0,
+        "closed": 0,
+        "seen": 0
+      },
+      "no_real_orders": true,
+      "no_app_code_changes": true,
+      "limitations": [
+        "EOD snapshots cannot capture transient intraday signals.",
+        "Current signal output contains no category or per-signal timestamp fields.",
+        "One month cannot validate long-term predictions."
       ]
     }
   ]
