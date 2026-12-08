@@ -2,8 +2,8 @@
   "open": {},
   "closed": [],
   "seen": [],
-  "status": "EOD audit checkpoint 2026-12-07: fresh report observed; zero actual BUY; execution feed missing",
-  "checked_at": "2026-12-07T19:14:42+05:30",
+  "status": "EOD audit checkpoint 2026-12-08: fresh report observed",
+  "checked_at": "2026-12-08T19:05:11+05:30",
   "audit_checks": [
     {
       "checked_at": "2026-12-01T13:43:07+05:30",
@@ -544,6 +544,33 @@
         "https://github.com/takemenieola143-netizen/stockmind-ai/actions",
         "https://www.nseindia.in/resources/exchange-communication-holidays"
       ]
+    },
+    {
+      "checked_at": "2026-12-08T19:05:11+05:30",
+      "trial_window": "2026-11-27 to 2026-12-26",
+      "audit_mode": "end-of-day published snapshots only; no live monitoring or intraday/hourly sampling",
+      "session_date": "2026-12-08",
+      "observation_status": "observed_fresh_published_eod_report",
+      "latest_signal_report": {
+        "generated_at": "2026-12-08T18:18:23.635529+05:30",
+        "expected_market_date": "2026-12-08",
+        "stocks_analysed": 2374,
+        "decisions": {
+          "WAIT": 2343,
+          "MONITOR": 31
+        },
+        "actual_buy_signals": 0,
+        "buy_watchlist_signals": 0,
+        "source_url": "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/trade_signals.json"
+      },
+      "execution": {
+        "verified_feed_available": false,
+        "verified_feed_error": "NOT_FOUND: Error code: NOT_FOUND; Error: GitHub API error 404: {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/repos/contents#get-repository-content\",\"status\":\"404\"}",
+        "status": "blocked_verified_execution_feed_unavailable"
+      },
+      "no_real_orders": true,
+      "no_app_code_changes": true,
+      "note": "A report dated Dec 7 is stale for the Dec 8 session; do not count it as a no-signal day. NSE official 2026 equity holiday list does not list Dec 8 as a holiday."
     }
   ]
 }
