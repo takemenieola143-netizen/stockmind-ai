@@ -2,8 +2,8 @@
   "open": {},
   "closed": [],
   "seen": [],
-  "status": "EOD audit checkpoint 2026-12-08: fresh report observed; zero actual BUY; execution feed missing",
-  "checked_at": "2026-12-08T19:24:31+05:30",
+  "status": "EOD audit checkpoint 2026-12-09: fresh report observed; zero actual BUY; execution feed unavailable",
+  "checked_at": "2026-12-09T19:07:09+05:30",
   "audit_checks": [
     {
       "checked_at": "2026-12-01T13:43:07+05:30",
@@ -655,6 +655,81 @@
         "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/auto_paper_state.json",
         "https://www.nseindia.in/resources/exchange-communication-holidays"
       ]
+    },
+    {
+      "checked_at": "2026-12-09T19:07:09+05:30",
+      "trial_window": "2026-11-27 to 2026-12-26",
+      "audit_mode": "end-of-day published snapshots only; no live monitoring or intraday/hourly sampling",
+      "session_date": "2026-12-09",
+      "observation_status": "observed_fresh_published_eod_report",
+      "signal_report": {
+        "generated": "2026-12-09T18:50:03.870539+05:30",
+        "expected_market_date": "2026-12-09",
+        "version": "6.1",
+        "source_version": "6.0",
+        "stocks_analysed": 2369,
+        "decisions": {
+          "WAIT": 2329,
+          "MONITOR": 40
+        },
+        "actual_buy_signals": 0,
+        "buy_watchlist_signals": 0,
+        "category_field_present": false,
+        "per_signal_timestamp_field_present": false,
+        "source_url": "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/trade_signals.json"
+      },
+      "deployed_app_version": "StockMind AI 9.0 Research Preview (not embedded in current signal JSON; carried from prior audit)",
+      "execution": {
+        "status": "blocked_verified_paper_feed_unavailable",
+        "verified_feed_url": "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/verified_paper_feed.json",
+        "entry_exit_quotes": "unavailable",
+        "costs_applied": 0,
+        "slippage_applied": 0,
+        "note": "No actual BUY; no verified executable quote source. No trades opened."
+      },
+      "positions": {
+        "open": 0,
+        "closed": 0,
+        "seen": 0,
+        "capital_deployed_inr": 0
+      },
+      "performance": {
+        "win_rate": "not calculable",
+        "target_hit_rate": "not calculable",
+        "realized_pnl": "not calculable",
+        "unrealized_pnl": "not calculable",
+        "drawdown": "not supported"
+      },
+      "cumulative_observation": {
+        "verified_fresh_reports": [
+          "2026-11-27",
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-04",
+          "2026-12-07",
+          "2026-12-08",
+          "2026-12-09"
+        ],
+        "missed_or_unresolved": [
+          "2026-12-03"
+        ],
+        "through_session": "2026-12-09"
+      },
+      "limitations": [
+        "verified_paper_feed.json is unavailable (404); no timestamped executable quotes or trade simulation.",
+        "Published signal report exposes no per-signal category or individual signal timestamp.",
+        "EOD snapshots cannot capture transient intraday signals.",
+        "One month cannot validate long-term predictions."
+      ],
+      "source_urls": [
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/trade_signals.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/auto_paper_state.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/verified_paper_feed.json",
+        "https://www.nseindia.in/resources/exchange-communication-holidays"
+      ],
+      "no_real_orders": true,
+      "no_app_code_changes": true
     }
   ]
 }
