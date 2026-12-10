@@ -2,8 +2,8 @@
   "open": {},
   "closed": [],
   "seen": [],
-  "status": "EOD audit checkpoint 2026-12-09: fresh report observed; zero actual BUY; execution feed unavailable",
-  "checked_at": "2026-12-09T19:07:09+05:30",
+  "status": "EOD audit checkpoint 2026-12-10: fresh report observed; zero actual BUY; verified execution feed missing",
+  "checked_at": "2026-12-10T19:21:33+05:30",
   "audit_checks": [
     {
       "checked_at": "2026-12-01T13:43:07+05:30",
@@ -730,6 +730,65 @@
       ],
       "no_real_orders": true,
       "no_app_code_changes": true
+    },
+    {
+      "checked_at": "2026-12-10T19:21:33+05:30",
+      "trial_window": "2026-11-27 to 2026-12-26",
+      "audit_mode": "end-of-day published snapshots only; no live monitoring or intraday/hourly sampling",
+      "session_date": "2026-12-10",
+      "observation_status": "observed_fresh_published_eod_report",
+      "app_version": "StockMind AI 9.0 Research Preview (deployed UI identity; not embedded in signal JSON)",
+      "signal_engine_version": "6.1",
+      "source_market_version": "6.0",
+      "signal_report": {
+        "generated_at": "2026-12-10T18:51:09.589205+05:30",
+        "expected_market_date": "2026-12-10",
+        "stocks_analysed": 2366,
+        "decisions": {
+          "WAIT": 2328,
+          "MONITOR": 37,
+          "EXIT REVIEW": 1
+        },
+        "actual_buy_signals": 0,
+        "buy_records": [],
+        "category_field_present": false,
+        "per_signal_timestamp_field_present": false,
+        "source_url": "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/trade_signals.json"
+      },
+      "execution": {
+        "status": "blocked_verified_execution_feed_missing",
+        "verified_feed_url": "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/verified_paper_feed.json",
+        "execution_quotes": "unavailable",
+        "estimated_cost_model": "0.2% per side documented by simulator; not applied because no trades",
+        "slippage": "not estimable without executable quote data"
+      },
+      "positions": {
+        "open": 0,
+        "closed": 0,
+        "capital_deployed_inr": 0
+      },
+      "performance": {
+        "win_rate": "not calculable",
+        "target_hit_rate": "not calculable",
+        "realized_pnl": "not calculable",
+        "unrealized_pnl": "not calculable",
+        "drawdown": "not supported"
+      },
+      "note": "Fresh report observed for 2026-12-10. No BUY decisions; one EXIT REVIEW is not a BUY. No trade opened. Prior 2026-12-03 missed observation remains unresolved. Existing ledger history preserved.",
+      "no_real_orders": true,
+      "no_app_code_changes": true,
+      "limitations": [
+        "EOD snapshots cannot capture transient intraday signals.",
+        "Signal report has no per-signal category or signal timestamp.",
+        "Yahoo Finance daily historical prices are not timestamped executable quotes.",
+        "One month cannot validate long-term predictions."
+      ],
+      "source_urls": [
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/trade_signals.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/auto_paper_state.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/verified_paper_feed.json",
+        "https://www.nseindia.in/resources/exchange-communication-holidays"
+      ]
     }
   ]
 }
