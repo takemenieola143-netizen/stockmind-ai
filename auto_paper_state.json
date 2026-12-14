@@ -2,8 +2,8 @@
   "open": {},
   "closed": [],
   "seen": [],
-  "status": "EOD audit checkpoint 2026-12-11: fresh report observed; zero actual BUY; verified execution feed missing",
-  "checked_at": "2026-12-11T19:09:28+05:30",
+  "status": "EOD audit checkpoint 2026-12-14: fresh report observed; zero actual BUY; verified execution feed missing",
+  "checked_at": "2026-12-14T19:08:51+05:30",
   "audit_checks": [
     {
       "checked_at": "2026-12-01T13:43:07+05:30",
@@ -855,6 +855,103 @@
       "source_urls": [
         "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/trade_signals.json",
         "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/market_data.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/verified_paper_feed.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/auto_paper_state.json"
+      ]
+    },
+    {
+      "checked_at": "2026-12-14T19:08:51+05:30",
+      "trial_window": "2026-11-27 to 2026-12-26",
+      "audit_mode": "end-of-day published snapshots only; no live monitoring or intraday/hourly sampling",
+      "session_date": "2026-12-14",
+      "observation_status": "observed_fresh_published_eod_report",
+      "app_version": "StockMind AI 9.0 Research Preview (deployed UI identity carried from prior checkpoint; not embedded in signal JSON)",
+      "signal_engine_version": "6.1",
+      "source_market_version": "6.0",
+      "signal_report": {
+        "generated": "2026-12-14T19:05:12.015284+05:30",
+        "expected_market_date": "2026-12-14",
+        "stocks_analysed": 2381,
+        "decisions": {
+          "WAIT": 2363,
+          "MONITOR": 18
+        },
+        "actual_buy_signals": 0,
+        "buy_watchlist_signals": 0,
+        "category_field_present": false,
+        "per_signal_timestamp_field_present": false,
+        "source_url": "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/trade_signals.json",
+        "raw_url": "https://raw.githubusercontent.com/takemenieola143-netizen/stockmind-ai/main/trade_signals.json"
+      },
+      "market_data": {
+        "generated": "2026-12-14T13:34:46.817807+00:00",
+        "source": "Yahoo Finance daily historical data",
+        "requested": 2446,
+        "connected": 2381,
+        "failed": 65,
+        "timestamped_executable_quotes": false,
+        "source_url": "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/market_data.json"
+      },
+      "recommendation_archive": {
+        "status": "empty",
+        "records": 0,
+        "source_url": "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/recommendation_archive.json"
+      },
+      "execution": {
+        "status": "blocked_verified_execution_feed_missing",
+        "verified_feed_url": "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/verified_paper_feed.json",
+        "entry_exit_quotes": "unavailable",
+        "estimated_cost_model": "0.2% per side documented by simulator; not applied because no trades",
+        "slippage": "not estimable without executable quote data"
+      },
+      "positions": {
+        "open": 0,
+        "closed": 0,
+        "seen": 0,
+        "capital_deployed_inr": 0
+      },
+      "performance": {
+        "win_rate": "not calculable",
+        "target_hit_rate": "not calculable",
+        "realized_pnl": "not calculable",
+        "unrealized_pnl": "not calculable",
+        "drawdown": "not supported"
+      },
+      "cumulative_observation": {
+        "regular_nse_sessions_in_trial_through_2026_12_14": 12,
+        "published_eod_reports_verified": [
+          "2026-11-27",
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-04",
+          "2026-12-07",
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-10",
+          "2026-12-11",
+          "2026-12-14"
+        ],
+        "missed_or_unresolved": [
+          "2026-12-03"
+        ],
+        "note": "11 of 12 scheduled NSE sessions have fresh EOD reports; Dec 3 remains a missed observation, not a no-signal day."
+      },
+      "note": "Fresh 14 Dec report observed; zero actual BUY. recommendation_archive.json is empty. Verified execution feed remains missing. No position opened.",
+      "no_real_orders": true,
+      "no_app_code_changes": true,
+      "limitations": [
+        "EOD snapshots cannot capture transient intraday signals.",
+        "Signal JSON contains no per-signal category or individual signal timestamp.",
+        "Yahoo Finance daily historical data is not a verified executable quote feed.",
+        "65 requested symbols failed market-data retrieval.",
+        "verified_paper_feed.json is missing (404).",
+        "One month cannot validate long-term predictions."
+      ],
+      "source_urls": [
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/trade_signals.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/market_data.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/recommendation_archive.json",
         "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/verified_paper_feed.json",
         "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/auto_paper_state.json"
       ]
