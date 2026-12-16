@@ -2,8 +2,8 @@
   "open": {},
   "closed": [],
   "seen": [],
-  "status": "EOD audit checkpoint 2026-12-15: fresh report observed; zero actual BUY; verified execution feed unavailable",
-  "checked_at": "2026-12-15T19:54:54+05:30",
+  "status": "EOD audit checkpoint 2026-12-16: fresh report observed; 0 actual BUY; execution feed unavailable",
+  "checked_at": "2026-12-16T19:10:56+05:30",
   "audit_checks": [
     {
       "checked_at": "2026-12-01T13:43:07+05:30",
@@ -1101,6 +1101,29 @@
         "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/verified_paper_feed.json",
         "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/auto_paper_state.json"
       ]
+    },
+    {
+      "checked_at": "2026-12-16T19:10:56+05:30",
+      "trial_window": "2026-11-27 to 2026-12-26",
+      "audit_mode": "end-of-day published snapshot only",
+      "observation_status": "observed_fresh_eod_report",
+      "report_generated": "2026-12-16T18:00:51.487127+05:30",
+      "expected_market_date": "2026-12-16",
+      "stocks_analysed": 2385,
+      "decision_counts": {
+        "WAIT": 2361,
+        "MONITOR": 23,
+        "EXIT REVIEW": 1
+      },
+      "actual_buy_signals": 0,
+      "buy_records": [],
+      "signal_engine_version": "6.1",
+      "source_version": "6.0",
+      "category_field_present": false,
+      "timestamp_field_present": false,
+      "execution_feed": "unavailable; verified_paper_feed.json returned 404",
+      "market_data_source": "Yahoo Finance daily historical data; not verified executable quote",
+      "no_real_orders": true
     }
   ]
 }
