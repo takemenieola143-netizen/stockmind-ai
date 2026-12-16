@@ -3,7 +3,7 @@
   "closed": [],
   "seen": [],
   "status": "EOD audit checkpoint 2026-12-16: fresh report observed; 0 actual BUY; execution feed unavailable",
-  "checked_at": "2026-12-16T19:10:56+05:30",
+  "checked_at": "2026-12-16T19:35:39+05:30",
   "audit_checks": [
     {
       "checked_at": "2026-12-01T13:43:07+05:30",
@@ -1124,6 +1124,78 @@
       "execution_feed": "unavailable; verified_paper_feed.json returned 404",
       "market_data_source": "Yahoo Finance daily historical data; not verified executable quote",
       "no_real_orders": true
+    },
+    {
+      "checked_at": "2026-12-16T19:35:39+05:30",
+      "trial_window": "2026-11-27 to 2026-12-26",
+      "audit_mode": "end-of-day published snapshots only; no live monitoring or intraday/hourly sampling",
+      "deployed_app_version": "StockMind AI 9.0 Research Preview (recorded in existing ledger)",
+      "signal_engine_version": "6.1",
+      "source_market_version": "6.0",
+      "session_observations": [
+        {
+          "session_date": "2026-12-16",
+          "observation_status": "observed_published_eod_report",
+          "report_generated": "2026-12-16T18:00:51.487127+05:30",
+          "expected_market_date": "2026-12-16",
+          "signal_engine_version": "6.1",
+          "source_market_version": "6.0",
+          "stocks_analysed": 2385,
+          "decisions": {
+            "WAIT": 2361,
+            "MONITOR": 23,
+            "EXIT REVIEW": 1
+          },
+          "actual_buy_signals": 0,
+          "buy_watchlist_signals": 0,
+          "category_field_present": false,
+          "signal_timestamp_field_present": false,
+          "report_url": "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/trade_signals.json",
+          "report_blob_sha": "e8c4c4cba3ff55c56bfa54f6463d12cb9bfc88c8"
+        }
+      ],
+      "observation_coverage_note": "16 Dec 2026 is an observed published EOD report. Earlier dates remain as recorded in prior ledger entries; do not infer missing sessions from current overwritten JSON.",
+      "total_actual_buy_signals_in_today_report": 0,
+      "total_buy_watchlist_signals_in_today_report": 0,
+      "market_data": {
+        "generated": "2026-12-16T12:30:34.188591+00:00",
+        "source": "Yahoo Finance daily historical data",
+        "requested": 2444,
+        "connected": 2385,
+        "failed": 59,
+        "completed_sessions_only": true,
+        "live_intraday_quotes": false,
+        "sha": "77cf24e716497b712800eb9892c78e0a748a8ff7"
+      },
+      "execution_feed": "verified_paper_feed.json unavailable (404); no verifiable executable entry/exit quotes",
+      "recommendation_archive": "recommendation_archive.json exists but is empty ([]); no historic per-session signal reconstruction available from archive",
+      "ledger_state": {
+        "open_positions": 0,
+        "closed_trades": 0,
+        "seen_records": 0
+      },
+      "pnl": "not calculable; no verified executions or positions",
+      "costs": "No costs/slippage applied; simulator assumption recorded as 0.2% per side",
+      "no_real_orders": true,
+      "no_app_code_changes": true,
+      "limitations": [
+        "Published 16 Dec report has 0 BUY and 0 BUY WATCHLIST; it reports WAIT 2361, MONITOR 23, EXIT REVIEW 1.",
+        "Signal records do not expose per-signal category or signal timestamp.",
+        "Yahoo Finance daily historical data is not a timestamped executable quote feed.",
+        "59 symbols failed market-data retrieval.",
+        "verified_paper_feed.json is missing (404).",
+        "recommendation_archive.json is empty, so overwritten earlier reports cannot be reconstructed from it.",
+        "EOD snapshots cannot capture transient intraday signals.",
+        "One month cannot validate long-term predictions."
+      ],
+      "source_urls": [
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/trade_signals.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/market_data.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/recommendation_archive.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/verified_paper_feed.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/auto_paper_state.json",
+        "https://www.nseindia.in/resources/exchange-communication-holidays"
+      ]
     }
   ]
 }
