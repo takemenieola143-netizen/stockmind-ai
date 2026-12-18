@@ -2,8 +2,8 @@
   "open": {},
   "closed": [],
   "seen": [],
-  "status": "EOD audit checkpoint 2026-12-17: stale signal report; actual BUY count unknown; execution feed unavailable",
-  "checked_at": "2026-12-17T19:05:34+05:30",
+  "status": "EOD audit checkpoint 2026-12-18: fresh report observed; 0 actual BUY; execution feed unavailable",
+  "checked_at": "2026-12-18T19:10:49+05:30",
   "audit_checks": [
     {
       "checked_at": "2026-12-01T13:43:07+05:30",
@@ -1245,6 +1245,73 @@
         "https://raw.githubusercontent.com/takemenieola143-netizen/stockmind-ai/main/auto_paper_state.json",
         "https://raw.githubusercontent.com/takemenieola143-netizen/stockmind-ai/main/verified_paper_feed.json",
         "https://www.nseindia.in/resources/exchange-communication-holidays"
+      ]
+    },
+    {
+      "checked_at": "2026-12-18T19:10:49+05:30",
+      "trial_window": "2026-11-27 to 2026-12-26",
+      "audit_mode": "end-of-day published snapshots only; no live monitoring or intraday/hourly sampling",
+      "session_date": "2026-12-18",
+      "observation_status": "observed_fresh_published_eod_report",
+      "report": {
+        "generated": "2026-12-18T17:54:26.320971+05:30",
+        "expected_market_date": "2026-12-18",
+        "signal_engine_version": "6.1",
+        "source_version": "6.0",
+        "stocks_analysed": 2385,
+        "decisions": {
+          "WAIT": 2357,
+          "MONITOR": 28
+        },
+        "actual_buy_signals": 0,
+        "category_field_present": false,
+        "signal_timestamp_field_present": false,
+        "report_url": "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/trade_signals.json",
+        "blob_sha": "1384c667cfb9b0afe76db2be39bfe8ae250a5afe"
+      },
+      "market_data": {
+        "generated": "2026-12-18T12:23:53.871932+00:00",
+        "source": "Yahoo Finance daily historical data",
+        "requested": 2446,
+        "connected": 2385,
+        "failed": 61,
+        "executable_timestamped_quotes": false,
+        "blob_sha": "d8c80c7f82819deb2064862ef2acfad41305c257"
+      },
+      "execution": {
+        "feed": "verified_paper_feed.json missing (HTTP 404)",
+        "open_positions": 0,
+        "closed_trades": 0,
+        "capital_deployed_inr": 0,
+        "realized_pnl": null,
+        "unrealized_pnl": null,
+        "win_rate": null,
+        "target_hit_rate": null,
+        "drawdown": null,
+        "estimated_cost": "Simulator documents 0.2% per side; not booked because no entries",
+        "slippage": "Unavailable; no verified executable quote"
+      },
+      "ledger_reconciliation": {
+        "prior_checkpoint_count": 18,
+        "prior_checked_at": "2026-12-17T19:05:34+05:30",
+        "prior_status": "stale signal report; actual BUY count unknown; execution feed unavailable",
+        "prior_session_observations_are_sparse": true,
+        "note": "Prior assistant messages claimed several daily commits, but current ledger's audit_checks do not substantiate most of those session-level observations. No unsupported prior claims were copied into this checkpoint."
+      },
+      "no_real_orders": true,
+      "no_app_code_changes": true,
+      "limitations": [
+        "Daily EOD snapshots do not capture transient intraday signals.",
+        "No actual BUY records today; WAIT and MONITOR are not BUYs.",
+        "No intraday/short-term/long-term category field.",
+        "No verified executable quote feed or timestamped daily OHLC execution evidence.",
+        "One month cannot validate long-term predictions."
+      ],
+      "source_urls": [
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/trade_signals.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/market_data.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/auto_paper_state.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/verified_paper_feed.json"
       ]
     }
   ]
