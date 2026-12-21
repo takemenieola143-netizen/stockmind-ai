@@ -2,8 +2,8 @@
   "open": {},
   "closed": [],
   "seen": [],
-  "status": "active_eod_audit",
-  "checked_at": "2026-12-21T19:11:33+05:30",
+  "status": "EOD audit checkpoint 2026-12-21: fresh report observed; 0 actual BUY; execution feed unavailable",
+  "checked_at": "2026-12-21T19:16:46+05:30",
   "audit_checks": [
     {
       "checked_at": "2026-12-01T13:43:07+05:30",
