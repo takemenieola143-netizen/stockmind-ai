@@ -2,8 +2,8 @@
   "open": {},
   "closed": [],
   "seen": [],
-  "status": "EOD audit checkpoint 2026-12-21: fresh report observed; 0 actual BUY; execution feed unavailable",
-  "checked_at": "2026-12-21T19:16:46+05:30",
+  "status": "EOD audit checkpoint 2026-12-22: fresh report observed; 0 actual BUY; execution feed unavailable",
+  "checked_at": "2026-12-22T19:13:18+05:30",
   "audit_checks": [
     {
       "checked_at": "2026-12-01T13:43:07+05:30",
@@ -1390,6 +1390,52 @@
         "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/auto_paper_state.json",
         "https://www.nseindia.in/resources/exchange-communication-holidays"
       ]
+    },
+    {
+      "checked_at": "2026-12-22T19:13:18+05:30",
+      "trial_window": "2026-11-27 to 2026-12-26",
+      "audit_mode": "end-of-day published snapshot only; no live or intraday sampling",
+      "session_date": "2026-12-22",
+      "observation_status": "observed_fresh_published_eod_report",
+      "report_generated_at": "2026-12-22T17:56:51.160044+05:30",
+      "expected_market_date": "2026-12-22",
+      "stocks_analysed": 2396,
+      "signal_engine_version": "6.1",
+      "source_version": "6.0",
+      "decisions": {
+        "WAIT": 2372,
+        "MONITOR": 22,
+        "EXIT REVIEW": 2
+      },
+      "actual_buy_signals": 0,
+      "actual_buys": [],
+      "category_results": {
+        "intraday": 0,
+        "short_term": 0,
+        "long_term": 0,
+        "unclassified": 0,
+        "category_fields_not_available_for_BUY_because_no_BUY_records": true
+      },
+      "positions": {
+        "open": 0,
+        "closed": 0,
+        "seen_signals": 0
+      },
+      "execution_feed": "verified_paper_feed.json returned HTTP 404; no verified executable quote",
+      "recommendation_archive": "recommendation_archive.json exists and contains []",
+      "market_data": "market_data.json is daily historical research data; not a verified executable quote feed",
+      "execution": "No entries or exits; no trades simulated; no costs or slippage booked",
+      "pnl": "not calculable; no verified entries or execution quotes",
+      "no_real_orders": true,
+      "no_app_code_changes": true,
+      "source_urls": [
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/trade_signals.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/auto_paper_state.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/market_data.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/verified_paper_feed.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/recommendation_archive.json"
+      ],
+      "notes": "Fresh 22 Dec report has zero actual BUY decisions. MONITOR and EXIT REVIEW are not BUYs. Prior historical report gaps cannot be reconstructed from the empty archive. Do not infer missing-session zero-signal status."
     }
   ]
 }
