@@ -2,8 +2,8 @@
   "open": {},
   "closed": [],
   "seen": [],
-  "status": "EOD audit checkpoint 2026-12-23: fresh report observed; 0 actual BUY; execution feed unavailable",
-  "checked_at": "2026-12-23T19:09:36+05:30",
+  "status": "EOD audit checkpoint 2026-12-24: fresh report observed; 0 actual BUY; execution feed unavailable",
+  "checked_at": "2026-12-24T19:47:00+05:30",
   "audit_checks": [
     {
       "checked_at": "2026-12-01T13:43:07+05:30",
@@ -1659,6 +1659,72 @@
         "https://www.nseindia.in/resources/exchange-communication-holidays"
       ],
       "notes": "Fresh 23 Dec report observed and all records inspected. BUY count determined from actual decision field. No entries/exits or P&L. Execution blocked by missing verified feed and timestamped executable prices."
+    },
+    {
+      "checked_at": "2026-12-24T19:47:00+05:30",
+      "trial_window": "2026-11-27 to 2026-12-26",
+      "audit_mode": "end-of-day published snapshot only; no live or intraday/hourly sampling",
+      "session_date": "2026-12-24",
+      "observation_status": "observed_fresh_published_eod_report",
+      "report": {
+        "generated": "2026-12-24T17:56:02.672821+05:30",
+        "expected_market_date": "2026-12-24",
+        "signal_engine_version": "6.1",
+        "source_version": "6.0",
+        "stocks_analysed": 2390,
+        "decisions": {
+          "WAIT": 2390
+        },
+        "actual_buy_signals": 0,
+        "buy_records": [],
+        "category_fields_present": false,
+        "per_signal_timestamp_fields_present": false,
+        "source_url": "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/trade_signals.json",
+        "workflow_run_url": "https://github.com/takemenieola143-netizen/stockmind-ai/actions/runs/51584628760"
+      },
+      "recommendation_archive": {
+        "status": "empty",
+        "records": 0,
+        "source_url": "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/recommendation_archive.json"
+      },
+      "execution": {
+        "status": "blocked_verified_execution_feed_missing",
+        "verified_feed_url": "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/verified_paper_feed.json",
+        "entry_exit_quotes": "unavailable",
+        "estimated_cost_model": "0.2% per side documented; not applied because no trades",
+        "slippage": "not estimable"
+      },
+      "positions": {
+        "open": 0,
+        "closed": 0,
+        "seen": 0,
+        "capital_deployed_inr": 0
+      },
+      "performance": {
+        "win_rate": "not calculable",
+        "target_hit_rate": "not calculable",
+        "realized_pnl": "not calculable",
+        "unrealized_pnl": "not calculable",
+        "drawdown": "not supported"
+      },
+      "no_real_orders": true,
+      "no_app_code_changes": true,
+      "limitations": [
+        "EOD snapshots cannot capture transient intraday signals.",
+        "All 2,390 records in the fresh report were WAIT; this is an observed zero-BUY report, not a missing observation.",
+        "Report has no per-signal timestamps or intraday/short-term/long-term category fields.",
+        "verified_paper_feed.json is inaccessible; no timestamped executable quotes.",
+        "recommendation_archive.json is empty; prior overwritten reports cannot be reconstructed.",
+        "One month cannot validate long-term predictions."
+      ],
+      "source_urls": [
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/trade_signals.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/recommendation_archive.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/verified_paper_feed.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/auto_paper_state.json",
+        "https://www.nseindia.in/resources/exchange-communication-holidays"
+      ],
+      "notes": "Fresh 24 Dec report observed; actual BUY count zero. No positions, entries, exits or P&L. 25 Dec NSE holiday and 26 Dec Saturday; no further session inside trial window."
     }
   ]
 }
