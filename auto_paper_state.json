@@ -2,8 +2,8 @@
   "open": {},
   "closed": [],
   "seen": [],
-  "status": "EOD audit checkpoint 2026-12-24: fresh report observed; 0 actual BUY; execution feed unavailable",
-  "checked_at": "2026-12-24T19:47:00+05:30",
+  "status": "EOD audit checkpoint 2026-12-25: NSE Christmas holiday; latest report 2026-12-24; no new trading observation",
+  "checked_at": "2026-12-25T19:21:39+05:30",
   "audit_checks": [
     {
       "checked_at": "2026-12-01T13:43:07+05:30",
@@ -1725,6 +1725,48 @@
         "https://www.nseindia.in/resources/exchange-communication-holidays"
       ],
       "notes": "Fresh 24 Dec report observed; actual BUY count zero. No positions, entries, exits or P&L. 25 Dec NSE holiday and 26 Dec Saturday; no further session inside trial window."
+    },
+    {
+      "checked_at": "2026-12-25T19:21:39+05:30",
+      "trial_window": "2026-11-27 to 2026-12-26",
+      "audit_mode": "end-of-day published snapshots only",
+      "session_date": "2026-12-25",
+      "observation_status": "nse_equity_market_holiday_no_session",
+      "holiday": "Christmas",
+      "latest_published_report": {
+        "generated": "2026-12-24T17:56:02.672821+05:30",
+        "expected_market_date": "2026-12-24",
+        "version": "6.1",
+        "source_version": "6.0",
+        "stocks_analysed": 2390,
+        "counts": {
+          "WAIT": 2390
+        },
+        "actual_buy_records": 0
+      },
+      "recommendation_archive": "recommendation_archive.json remains empty; historical reconstruction unavailable",
+      "execution": {
+        "verified_paper_feed": "missing (HTTP 404)",
+        "executable_quotes": "unavailable",
+        "trades_open": 0,
+        "trades_closed": 0,
+        "capital_deployed_inr": 0,
+        "pnl": "not calculable"
+      },
+      "no_real_orders": true,
+      "no_app_code_changes": true,
+      "limitations": [
+        "No market observation or price sampling on the holiday.",
+        "The 24 Dec report is the latest published EOD snapshot; no 25 Dec trading report expected.",
+        "One-month trial cannot validate long-term predictions."
+      ],
+      "source_urls": [
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/trade_signals.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/auto_paper_state.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/recommendation_archive.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/verified_paper_feed.json",
+        "https://www.nseindia.in/resources/exchange-communication-holidays/"
+      ]
     }
   ]
 }
