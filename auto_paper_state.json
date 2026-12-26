@@ -2,8 +2,8 @@
   "open": {},
   "closed": [],
   "seen": [],
-  "status": "EOD audit checkpoint 2026-12-25: NSE Christmas holiday; latest report 2026-12-24; no new trading observation",
-  "checked_at": "2026-12-25T19:21:39+05:30",
+  "status": "FINAL EOD audit checkpoint 2026-12-26: trial window ended; NSE closed Saturday; last eligible session 2026-12-24; no verified BUY trades; historical coverage incomplete",
+  "checked_at": "2026-12-26T19:25:29+05:30",
   "audit_checks": [
     {
       "checked_at": "2026-12-01T13:43:07+05:30",
@@ -1766,6 +1766,83 @@
         "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/recommendation_archive.json",
         "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/verified_paper_feed.json",
         "https://www.nseindia.in/resources/exchange-communication-holidays/"
+      ]
+    },
+    {
+      "checked_at": "2026-12-26T19:25:29+05:30",
+      "trial_window": "2026-11-27 to 2026-12-26",
+      "audit_mode": "final end-of-day prospective audit; no live, intraday, or hourly sampling",
+      "session_date": "2026-12-26",
+      "observation_status": "nse_equity_market_closed_weekend_final_trial_checkpoint",
+      "market_calendar_source": "NSE 2026 equity holiday calendar; 2026-12-26 Saturday, following 2026-12-25 Christmas holiday",
+      "latest_published_report": {
+        "expected_market_date": "2026-12-24",
+        "generated": "2026-12-24T17:56:02.672821+05:30",
+        "app_signal_engine_version": "6.1",
+        "source_version": "6.0",
+        "stocks_analysed": 2390,
+        "decisions": {
+          "WAIT": 2390
+        },
+        "actual_buy_signals": 0,
+        "source_url": "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/trade_signals.json"
+      },
+      "recommendation_archive": "recommendation_archive.json fetched from repository; empty array. Earlier daily reports cannot be reconstructed from this archive.",
+      "execution_feed": "verified_paper_feed.json unavailable (raw URL inaccessible/404 in earlier checks); no verified timestamped executable entry feed.",
+      "market_data": "Published snapshot identifies Yahoo Finance daily historical data; not a verified executable quote source. No BUY positions existed, so no entry/exit OHLC evaluation was applicable.",
+      "ledger_before_final": {
+        "open_positions": 0,
+        "closed_trades": 0,
+        "seen_signal_ids": 0,
+        "audit_checkpoints_before_append": 25
+      },
+      "final_results": {
+        "actual_buy_signals_in_latest_verified_report": 0,
+        "verified_trade_entries": 0,
+        "open_positions": 0,
+        "closed_trades": 0,
+        "capital_deployed_in_verified_trades_inr": 0,
+        "realized_pnl": "not applicable; no verified trades",
+        "unrealized_pnl": "not applicable; no open positions",
+        "win_rate": "not calculable; zero trades",
+        "target_hit_rate": "not calculable; zero trades",
+        "net_return_on_deployed_capital": "not calculable; no deployed capital",
+        "max_drawdown": "not calculable; no equity curve/trades",
+        "category_results": {
+          "intraday": "not classifiable; no actual BUY records/category fields",
+          "short_term": "not classifiable; no actual BUY records/category fields",
+          "long_term": "not classifiable; no actual BUY records/category fields"
+        }
+      },
+      "coverage_assessment": {
+        "eligible_nse_sessions": "20 regular weekday equity sessions from 2026-11-27 through 2026-12-24; weekends excluded; 2026-12-25 Christmas holiday; 2026-12-26 Saturday",
+        "ledger_records_indicate": "Published reports recorded on most sessions; 2026-12-03 explicitly missed; 2026-12-17 stale report; 2026-12-15 has both stale and later fresh checkpoints; daily records are not a complete independently reconstructable archive.",
+        "verified_zero_buy_dates": [
+          "2026-11-27",
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-16",
+          "2026-12-22",
+          "2026-12-24"
+        ],
+        "important": "Do not infer zero BUYs for sessions where the preserved checkpoint does not contain a full actual signal snapshot/count. Latest report is only the 2026-12-24 snapshot."
+      },
+      "costs_and_slippage": "No transaction costs or slippage applied because no verified paper trades were entered. Simulator documentation states estimated 0.2% per side; not booked.",
+      "no_real_orders": true,
+      "no_app_code_changes": true,
+      "limitations": [
+        "End-of-day snapshots cannot capture transient intraday signals.",
+        "No actual BUY records were available in the latest published report; the report schema does not provide signal timestamp/category fields.",
+        "Recommendation archive is empty and prevents reconstruction of all prior daily recommendations.",
+        "No verified timestamped executable quote feed is available.",
+        "One month cannot validate long-term predictions."
+      ],
+      "source_urls": [
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/trade_signals.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/recommendation_archive.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/auto_paper_state.json",
+        "https://github.com/takemenieola143-netizen/stockmind-ai/blob/main/auto_paper.py",
+        "https://www.nseindia.in/resources/exchange-communication-holidays"
       ]
     }
   ]
